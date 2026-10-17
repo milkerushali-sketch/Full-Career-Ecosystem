@@ -11,16 +11,63 @@ running it locally in VSCode on Windows, macOS, or Linux.
 ## Project structure
 
 ```
-artifacts/
-  api-server/          Express API (port 8080)
-  placement-system/    React + Vite frontend (port 5173)
-  mockup-sandbox/      Component preview sandbox (not needed to run the app)
-lib/
-  db/                  Drizzle ORM schema, shared by api-server
-  api-spec/            OpenAPI spec for the API
-  api-zod/             Zod schemas generated from the OpenAPI spec
-  api-client-react/    Typed React Query hooks generated from the OpenAPI spec
+.
+├── artifacts/
+│   ├── api-server/                  Express API, normally on port 8080
+│   │   ├── src/
+│   │   │   ├── index.ts             API server entry point
+│   │   │   ├── app.ts               Express middleware and router setup
+│   │   │   ├── routes/               Auth, students, jobs, admin, and other APIs
+│   │   │   └── lib/                  Auth, AI, PDF, resume, logging, and seed code
+│   │   ├── .env.example              API environment variable template
+│   │   └── package.json              API scripts and dependencies
+│   ├── placement-system/            React + Vite frontend, normally on port 5173
+│   │   ├── src/
+│   │   │   ├── App.tsx               Client routes and protected routes
+│   │   │   ├── main.tsx              React and TanStack Query bootstrap
+│   │   │   ├── pages/                Login, student, officer, and admin screens
+│   │   │   ├── components/           Layout and reusable UI components
+│   │   │   ├── lib/auth.tsx           Browser session and current user state
+│   │   │   └── hooks/                Mobile and toast hooks
+│   │   ├── vite.config.ts             Build and local API proxy configuration
+│   │   └── package.json               Frontend scripts and dependencies
+│   └── mockup-sandbox/               Optional component preview application
+│       ├── src/components/mockups/    Previewable mockup components
+│       ├── mockupPreviewPlugin.ts     Generates the mockup component registry
+│       └── package.json               Sandbox scripts and dependencies
+├── lib/
+│   ├── db/                           Database connection and Drizzle schema
+│   │   └── src/schema/                Users, profiles, projects, and placement tables
+│   ├── api-spec/                      OpenAPI source contract
+│   │   └── openapi.yaml               Endpoint and data model definitions
+│   ├── api-zod/                       Generated Zod API schemas
+│   └── api-client-react/              Generated fetch functions and React Query hooks
+├── scripts/
+│   ├── dev.cjs                        Starts or reuses the API and frontend
+│   └── preinstall.cjs                 Install-time workspace preparation
+├── docker-compose.yml                 Optional local PostgreSQL setup
+├── render.yaml                        Render deployment for API and frontend
+├── package.json                       Root install, dev, typecheck, and build commands
+├── pnpm-workspace.yaml                Workspace packages and dependency catalog
+├── tsconfig.json                      Root TypeScript project references
+├── tsconfig.base.json                 Shared TypeScript compiler settings
+├── pnpm-lock.yaml                     Locked dependency versions
+└── README.md                          Project setup and architecture guide
 ```
+
+### How the code fits together
+
+1. A page in `artifacts/placement-system/src/pages/` calls a generated hook
+   from `lib/api-client-react`.
+2. The generated client sends an `/api/*` request. During local development,
+   Vite proxies that request to the API on port 8080.
+3. A route in `artifacts/api-server/src/routes/` authenticates the request,
+   validates or interprets its data, and uses the shared Drizzle tables from
+   `lib/db`.
+4. The API returns JSON, and TanStack Query updates the page cache. On a page
+   refresh, the frontend requests the data again from the database.
+5. When an API shape changes, update `lib/api-spec/openapi.yaml`, regenerate
+   `lib/api-zod` and `lib/api-client-react`, then typecheck the affected apps.
 
 The frontend proxies `/api/*` requests to the API server. The root `dev`
 command starts both services together.

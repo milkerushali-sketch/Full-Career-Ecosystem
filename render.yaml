@@ -3,7 +3,7 @@ services:
     name: placepro-api
     runtime: node
     plan: free
-    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @workspace/placement-system run build && pnpm -w run build:api:deploy
+    buildCommand: pnpm install --frozen-lockfile && pnpm --filter @workspace/placement-system run build && pnpm -w run build:api:deploy && pnpm --filter @workspace/db run push
     startCommand: pnpm --filter @workspace/api-server run start
     healthCheckPath: /api/healthz
     envVars:
@@ -12,7 +12,9 @@ services:
       - key: PORT
         value: 8080
       - key: DATABASE_URL
-        sync: false
+        fromDatabase:
+          name: placepro-db
+          property: connectionString
       - key: SESSION_SECRET
         sync: false
 
@@ -34,3 +36,7 @@ services:
       - type: rewrite
         source: /*
         destination: /index.html
+
+databases:
+  - name: placepro-db
+    plan: free
