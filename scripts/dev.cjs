@@ -27,7 +27,7 @@ function loadEnv(filePath) {
 }
 
 const frontendEnv = {
-  ...loadEnv(path.join(root, "artifacts", "placement-system", ".env")),
+  ...loadEnv(path.join(root, "frontend", "placement-system", ".env")),
   ...process.env,
   PORT: process.env.PORT || "5173",
   BASE_PATH: process.env.BASE_PATH || "/",
@@ -35,14 +35,14 @@ const frontendEnv = {
 };
 
 const apiEnv = {
-  ...loadEnv(path.join(root, "artifacts", "api-server", ".env")),
+  ...loadEnv(path.join(root, "backend", "api-server", ".env")),
   ...process.env,
   PORT: process.env.API_PORT || "8080",
 };
 
 if (!apiEnv.DATABASE_URL) {
   console.error(
-    "Missing DATABASE_URL. Create artifacts/api-server/.env before starting the app.",
+    "Missing DATABASE_URL. Create backend/api-server/.env before starting the app.",
   );
   console.error(
     "Example: DATABASE_URL=postgresql://postgres:password@localhost:5432/placepro",
@@ -52,7 +52,7 @@ if (!apiEnv.DATABASE_URL) {
 
 if (!apiEnv.SESSION_SECRET) {
   console.error(
-    "Missing SESSION_SECRET. Add it to artifacts/api-server/.env before starting the app.",
+    "Missing SESSION_SECRET. Add it to backend/api-server/.env before starting the app.",
   );
   process.exit(1);
 }

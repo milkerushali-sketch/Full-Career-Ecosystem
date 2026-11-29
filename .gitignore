@@ -8,6 +8,11 @@ out-tsc
 .expo
 .expo-shared
 
+# environment secrets
+.env
+.env.*
+!.env.example
+
 # dependencies
 node_modules
 
@@ -41,6 +46,8 @@ node_modules
 npm-debug.log
 yarn-error.log
 testem.log
+*.log
+*.tmp
 /typings
 
 # System Files

@@ -23,7 +23,7 @@ services:
     runtime: static
     plan: free
     buildCommand: pnpm install --frozen-lockfile && pnpm --filter @workspace/placement-system run build
-    staticPublishPath: artifacts/placement-system/dist/public
+    staticPublishPath: frontend/placement-system/dist/public
     envVars:
       - key: PORT
         value: 5173

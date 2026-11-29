@@ -1,22 +1,33 @@
-# Use Node LTS (avoid Node 24 for now)
-FROM node:20-slim
+services:
+  api-server:
+    build: ./backend/api-server
+    ports:
+      - "8080:8080"
+    environment:
+      NODE_ENV: development
+      PORT: 8080
+      DATABASE_URL: ${DATABASE_URL:?required}
 
-WORKDIR /app
+      SESSION_SECRET: ${SESSION_SECRET:?required}
+    depends_on:
+      - db
 
-# Copy package files first
-COPY pnpm-lock.yaml package.json ./
+  placement-system:
+    build: ./frontend/placement-system
+    ports:
+      - "5173:5173"
+    environment:
+      NODE_ENV: development
+      PORT: 5173
+    depends_on:
+      - api-server
 
-# Install pnpm
-RUN npm install -g pnpm
-
-# Install dependencies
-RUN pnpm install
-
-# Copy the rest of the project
-COPY . .
-
-# Expose Vite dev port
-EXPOSE 5173
-
-# Start the dev server
-CMD ["pnpm", "--filter", "@workspace/placement-system", "run", "dev"]
+  db:
+    image: postgres:16
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?required}
+      POSTGRES_DB: Certificates
+    ports:
+      - "5432:5432"
