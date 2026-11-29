@@ -11,6 +11,8 @@ const frontendDistPath = path.resolve(
   import.meta.dirname,
   "..",
   "..",
+  "..",
+  "frontend",
   "placement-system",
   "dist",
   "public",

@@ -65,7 +65,8 @@ Set `DATABASE_URL` to your PostgreSQL connection string and replace
 override those defaults.
 
 Never commit real `.env` files. The root `.gitignore` excludes them while
-allowing `.env.example` templates.
+allowing `.env.example` templates. For deployment, configure variables in
+Vercel and Render dashboards instead of committing `.env.production` files.
 
 ## Set up the database
 
@@ -119,17 +120,52 @@ pnpm --filter @workspace/api-spec run codegen
 
 ## Deployment
 
-`render.yaml` configures the API and frontend for Render. Set `DATABASE_URL`
-and `SESSION_SECRET` as secret environment variables for the API service. Build
-the API from the repository root so its shared workspace dependencies are
-available:
+### Frontend on Vercel
+
+Create a separate Vercel project for each Vite app:
+
+| App | Vercel Root Directory | Output |
+| --- | --- | --- |
+| Placement system | `frontend/placement-system` | `dist/public` |
+| Mockup sandbox | `frontend/mockup-sandbox` | `dist` |
+
+Each app has its own `vercel.json`. Keep the repository's pnpm workspace
+available to the build so the apps can resolve shared workspace packages. In
+Vercel project settings, enable **Include source files outside of the Root
+Directory in the Build Step** for these workspace-dependent projects. The
+placement app rewrites `/api/*` to `https://placepro-api.onrender.com`; update
+`frontend/placement-system/vercel.json` if the Render service hostname changes.
+The mockup sandbox is a standalone preview and does not proxy API requests.
+
+### API and PostgreSQL on Render
+
+`render.yaml` provisions the Express API and a PostgreSQL database. Set
+`SESSION_SECRET` when Render prompts for it; Render supplies `DATABASE_URL`
+from the managed database and provides the API `PORT`.
+
+The API build bundles the TypeScript entry point with the existing
+`backend/api-server/build.mjs`; Render starts `dist/index.mjs`. Database schema
+changes are intentionally not run during builds. Before the first deployment,
+apply the schema once from a trusted environment with the production
+`DATABASE_URL`:
 
 ```bash
-pnpm run build:api:deploy
+pnpm --filter @workspace/db run push
 ```
 
-After provisioning the production database, push the schema with
-`pnpm --filter @workspace/db run push`.
+For ongoing production schema changes, review the Drizzle changes and use a
+controlled migration process rather than running schema pushes automatically
+on every deploy.
+
+### Verify builds locally
+
+```bash
+pnpm install --frozen-lockfile
+pnpm --filter @workspace/placement-system run build
+pnpm --filter @workspace/mockup-sandbox run build
+pnpm --filter @workspace/api-server run build
+pnpm run dev
+```
 
 ## Troubleshooting
 

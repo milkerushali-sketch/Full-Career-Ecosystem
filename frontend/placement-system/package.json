@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-  "dev": "dotenv -e .env -- vite --config vite.config.ts --host 0.0.0.0",
-  "build": "node ./build.mjs",
-  "start": "node --enable-source-maps ./dist/index.mjs",
+  "dev": "dotenv -e .env -- vite dev --host 0.0.0.0",
+  "build": "vite build",
+  "preview": "vite preview --host 0.0.0.0",
   "typecheck": "tsc -p tsconfig.json --noEmit"
 },
   "devDependencies": {
