@@ -133,7 +133,7 @@ Each app has its own `vercel.json`. Keep the repository's pnpm workspace
 available to the build so the apps can resolve shared workspace packages. In
 Vercel project settings, enable **Include source files outside of the Root
 Directory in the Build Step** for these workspace-dependent projects. The
-placement app rewrites `/api/*` to `https://placepro-api.onrender.com`; update
+placement app rewrites `/api/*` to `https://full-career-ecosystem.onrender.com`; update
 `frontend/placement-system/vercel.json` if the Render service hostname changes.
 The mockup sandbox is a standalone preview and does not proxy API requests.
 
@@ -155,7 +155,10 @@ pnpm --filter @workspace/db run push
 
 For ongoing production schema changes, review the Drizzle changes and use a
 controlled migration process rather than running schema pushes automatically
-on every deploy.
+on every deploy. The additive skill provenance and suggestion schema is
+documented in
+[`backend/db/migrations/2026-12-16-skill-suggestions.sql`](./backend/db/migrations/2026-12-16-skill-suggestions.sql);
+apply it through the same controlled process before deploying the matching API.
 
 ### Verify builds locally
 

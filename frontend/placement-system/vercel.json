@@ -7,7 +7,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://placepro-api.onrender.com/api/:path*"
+      "destination": "https://full-career-ecosystem.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
