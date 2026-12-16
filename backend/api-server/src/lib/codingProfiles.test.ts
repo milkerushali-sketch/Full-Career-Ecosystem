@@ -89,7 +89,11 @@ test("GitHub only marks ownership verified after OAuth identity matches", async 
   });
   mockFetch(t, async (url) => {
     if (url.endsWith("/user")) return new Response(JSON.stringify({ login: "octocat" }), { status: 200 });
-    if (url.includes("/repos?")) return new Response(JSON.stringify([{ name: "hello-world" }]), { status: 200 });
+    if (url.includes("/repos?")) return new Response(JSON.stringify([{
+      name: "hello-world",
+      language: "TypeScript",
+      html_url: "https://github.com/octocat/hello-world",
+    }]), { status: 200 });
     return new Response(JSON.stringify({ login: "octocat", public_repos: 8, followers: 2, following: 3 }), { status: 200 });
   });
 
@@ -99,6 +103,13 @@ test("GitHub only marks ownership verified after OAuth identity matches", async 
   assert.equal(result.verificationStatus, "VERIFIED");
   assert.equal(result.stats.publicRepos, 8);
   assert.equal(result.stats.recentRepositories, "hello-world");
+  assert.deepEqual(result.skillEvidence, [{
+    name: "TypeScript",
+    category: "Programming Languages",
+    source: "GITHUB_REPOSITORY_LANGUAGE",
+    sourceReference: "https://github.com/octocat/hello-world",
+    sourceLabel: "GitHub repository language",
+  }]);
 });
 
 test("external rate limits and timeouts are reported as unavailable", async (t) => {

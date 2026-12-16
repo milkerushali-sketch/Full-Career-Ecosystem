@@ -1,4 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
+import { categoryForSkill } from "./skillSuggestions";
 
 export type PlatformStatus =
   | "NOT_LINKED"
@@ -21,6 +22,13 @@ export interface PlatformSync {
   lastSyncedAt: string | null;
   lastSyncStatus: "SUCCESS" | "FAILED" | "UNAVAILABLE" | "PENDING";
   stats: Record<string, number | string | null>;
+  skillEvidence?: Array<{
+    name: string;
+    category: string;
+    source: "GITHUB_REPOSITORY_LANGUAGE";
+    sourceReference: string;
+    sourceLabel: string;
+  }>;
   error?: string | null;
 }
 
@@ -363,16 +371,34 @@ export async function syncGitHub(username: string, accessTokenEncrypted?: string
   }
   const profile = publicProfile.value as Record<string, unknown>;
   const repositoriesResult = await fetchJson(
-    `https://api.github.com/users/${encodeURIComponent(username)}/repos?type=owner&sort=updated&per_page=5`,
+    `https://api.github.com/users/${encodeURIComponent(username)}/repos?type=owner&sort=updated&per_page=100`,
     { headers },
   );
   const repositories = repositoriesResult.ok && Array.isArray(repositoriesResult.value)
     ? repositoriesResult.value
-        .filter((repository): repository is { name: string } =>
+        .filter((repository): repository is { name: string; language?: string | null; html_url?: string } =>
           typeof repository === "object" && repository !== null &&
           "name" in repository && typeof repository.name === "string")
-        .map((repository) => repository.name)
     : [];
+  const repositoryNames = repositories
+    .slice(0, 5)
+    .map((repository) => repository.name);
+  const skillEvidence = Array.from(new Map(
+    repositories
+      .filter((repository) =>
+        typeof repository.language === "string" &&
+        repository.language.trim().length > 0 &&
+        typeof repository.html_url === "string" &&
+        /^https:\/\/github\.com\/[^/]+\/[^/]+\/?$/.test(repository.html_url),
+      )
+      .map((repository) => [`${repository.language!.toLowerCase()}:${repository.html_url!.toLowerCase()}`, {
+        name: repository.language!.trim(),
+        category: categoryForSkill(repository.language!, "Programming Languages"),
+        source: "GITHUB_REPOSITORY_LANGUAGE" as const,
+        sourceReference: repository.html_url!,
+        sourceLabel: "GitHub repository language",
+      }]),
+  ).values());
   if (typeof profile.login !== "string" || profile.login.toLowerCase() !== username.toLowerCase()) {
     return failedPlatform("GitHub Official REST API", "GitHub account not found or returned username did not match.", "PROFILE_NOT_FOUND");
   }
@@ -392,8 +418,9 @@ export async function syncGitHub(username: string, accessTokenEncrypted?: string
       followers: typeof profile.followers === "number" ? profile.followers : null,
       following: typeof profile.following === "number" ? profile.following : null,
       recentRepositories: repositoriesResult.ok && Array.isArray(repositoriesResult.value)
-        ? repositories.join(", ")
+        ? repositoryNames.join(", ")
         : null,
     },
+    skillEvidence,
   };
 }

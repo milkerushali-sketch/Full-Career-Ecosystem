@@ -1,10 +1,12 @@
 import { Router } from "express";
 import { db } from "@workspace/db";
+import { AcceptSkillSuggestionBody, AddSkillBody } from "@workspace/api-zod";
 import {
   usersTable,
   studentProfilesTable,
   semesterRecordsTable,
   skillsTable,
+  skillSuggestionsTable,
   projectsTable,
   internshipsTable,
   certificationsTable,
@@ -35,6 +37,14 @@ import {
   type CodingProfileSyncData,
   type PlatformSync,
 } from "../lib/codingProfiles";
+import {
+  mergeSkillEvidence,
+  normalizeSkillName,
+  projectTechStackEvidence,
+  isSkillEvidence,
+  isSuggestionEvidence,
+  type SkillSuggestionEvidence,
+} from "../lib/skillSuggestions";
 
 const router = Router();
 
@@ -71,6 +81,109 @@ function syncedStat(syncData: CodingProfileSyncData, platform: keyof CodingProfi
   if (sync?.lastSyncStatus !== "SUCCESS" || !sync.accountExists) return null;
   const value = sync.stats[key];
   return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+async function syncSkillSuggestionsForStudent(userId: number): Promise<void> {
+  const [[codingProfile], projects, skills] = await Promise.all([
+    db.select().from(codingProfilesTable).where(eq(codingProfilesTable.userId, userId)),
+    db.select().from(projectsTable).where(eq(projectsTable.userId, userId)),
+    db.select({ name: skillsTable.name }).from(skillsTable).where(eq(skillsTable.userId, userId)),
+  ]);
+  const syncData = (codingProfile?.syncData as CodingProfileSyncData) ?? {};
+  const githubSync = syncData.github;
+  const githubCandidates = githubSync?.lastSyncStatus === "SUCCESS" && githubSync.accountExists &&
+      Array.isArray(githubSync.skillEvidence)
+    ? githubSync.skillEvidence
+        .filter((evidence) =>
+          isSkillEvidence(evidence) &&
+          evidence.source === "GITHUB_REPOSITORY_LANGUAGE" &&
+          evidence.name.trim().length > 0,
+        )
+        .map((evidence) => ({
+          ...evidence,
+          sourceLabel: evidence.sourceLabel || "GitHub repository language",
+        }))
+    : [];
+  const projectEvidence = projects.flatMap((project) =>
+    projectTechStackEvidence(
+      project.techStack,
+      project.githubUrl ?? project.liveUrl ?? null,
+    ),
+  );
+  const evidenceByName = new Map<string, {
+    name: string;
+    category: string;
+    evidence: SkillSuggestionEvidence[];
+  }>();
+
+  const allEvidence = [
+    ...githubCandidates,
+    ...projectEvidence,
+  ];
+  const existingSkillNames = new Set(skills.map((skill) => normalizeSkillName(skill.name)));
+  for (const candidate of allEvidence) {
+    const name = candidate.name.trim().replace(/\s+/g, " ");
+    const normalizedName = normalizeSkillName(name);
+    if (!normalizedName || normalizedName.length > 80 || existingSkillNames.has(normalizedName)) continue;
+    const group = evidenceByName.get(normalizedName) ?? {
+      name,
+      category: candidate.category,
+      evidence: [],
+    };
+    group.evidence.push({
+      source: candidate.source,
+      sourceReference: candidate.sourceReference,
+      sourceLabel: candidate.sourceLabel,
+    });
+    evidenceByName.set(normalizedName, group);
+  }
+
+  for (const [normalizedName, candidate] of evidenceByName) {
+    await db.transaction(async (tx) => {
+      await tx.select({ id: usersTable.id })
+        .from(usersTable)
+        .where(eq(usersTable.id, userId))
+        .for("update");
+      const currentSkills = await tx
+        .select({ name: skillsTable.name })
+        .from(skillsTable)
+        .where(eq(skillsTable.userId, userId));
+      if (currentSkills.some((skill) => normalizeSkillName(skill.name) === normalizedName)) return;
+
+      const [existing] = await tx
+        .select()
+        .from(skillSuggestionsTable)
+        .where(and(
+          eq(skillSuggestionsTable.userId, userId),
+          eq(skillSuggestionsTable.normalizedName, normalizedName),
+        ))
+        .for("update");
+
+      if (existing) {
+        if (existing.status === "PENDING") {
+          await tx.update(skillSuggestionsTable)
+            .set({
+              name: candidate.name,
+              category: candidate.category,
+              evidence: mergeSkillEvidence(existing.evidence, candidate.evidence),
+              updatedAt: new Date(),
+            })
+            .where(eq(skillSuggestionsTable.id, existing.id));
+        }
+        return;
+      }
+
+      await tx.insert(skillSuggestionsTable)
+        .values({
+          userId,
+          name: candidate.name,
+          normalizedName,
+          category: candidate.category,
+          evidence: candidate.evidence,
+        })
+        .onConflictDoNothing();
+    });
+  }
 }
 
 router.get(
@@ -431,16 +544,194 @@ router.post(
   requireAuth,
   requireRole("student"),
   async (req, res): Promise<void> => {
-    const { name, level, category } = req.body;
-    if (!name || !level || !category) {
-      sendApiError(req, res, 400, "INVALID_REQUEST", "Skill name, level, and category are required.");
+    const parsedBody = AddSkillBody.safeParse(req.body);
+    if (!parsedBody.success) {
+      sendApiError(req, res, 422, "VALIDATION_FAILED", "Enter a valid skill name, category, and proficiency level.");
       return;
     }
-    const [skill] = await db
-      .insert(skillsTable)
-      .values({ userId: req.user!.userId, name, level, category })
-      .returning();
+    const name = parsedBody.data.name.trim().replace(/\s+/g, " ");
+    const level = parsedBody.data.level;
+    const category = parsedBody.data.category.trim();
+    if (!name || !category || name.length > 80 || category.length > 80 ||
+        !["beginner", "intermediate", "advanced"].includes(level)) {
+      sendApiError(req, res, 422, "VALIDATION_FAILED", "Enter a valid skill name, category, and proficiency level.");
+      return;
+    }
+    let skill: typeof skillsTable.$inferSelect | undefined;
+    let duplicate = false;
+    await db.transaction(async (tx) => {
+      await tx.select({ id: usersTable.id })
+        .from(usersTable)
+        .where(eq(usersTable.id, req.user!.userId))
+        .for("update");
+      const existingSkills = await tx
+        .select({ name: skillsTable.name })
+        .from(skillsTable)
+        .where(eq(skillsTable.userId, req.user!.userId));
+      if (existingSkills.some((existing) => normalizeSkillName(existing.name) === normalizeSkillName(name))) {
+        duplicate = true;
+        return;
+      }
+      [skill] = await tx.insert(skillsTable)
+        .values({
+          userId: req.user!.userId,
+          name,
+          level,
+          category,
+          source: "STUDENT_PROVIDED",
+          verificationStatus: "STUDENT_CONFIRMED",
+        })
+        .returning();
+    });
+    if (duplicate) {
+      sendApiError(req, res, 409, "DUPLICATE_RECORD", "This skill already exists in your portfolio.");
+      return;
+    }
     res.status(201).json(skill);
+  },
+);
+
+router.get(
+  "/students/skills/suggestions",
+  requireAuth,
+  requireRole("student"),
+  async (req, res): Promise<void> => {
+    const suggestions = await db
+      .select()
+      .from(skillSuggestionsTable)
+      .where(and(
+        eq(skillSuggestionsTable.userId, req.user!.userId),
+        eq(skillSuggestionsTable.status, "PENDING"),
+      ))
+      .orderBy(skillSuggestionsTable.createdAt);
+    res.json(suggestions);
+  },
+);
+
+router.post(
+  "/students/skills/suggestions/refresh",
+  requireAuth,
+  requireRole("student"),
+  async (req, res): Promise<void> => {
+    await syncSkillSuggestionsForStudent(req.user!.userId);
+    const suggestions = await db
+      .select()
+      .from(skillSuggestionsTable)
+      .where(and(
+        eq(skillSuggestionsTable.userId, req.user!.userId),
+        eq(skillSuggestionsTable.status, "PENDING"),
+      ))
+      .orderBy(skillSuggestionsTable.createdAt);
+    res.json(suggestions);
+  },
+);
+
+router.post(
+  "/students/skills/suggestions/:id/accept",
+  requireAuth,
+  requireRole("student"),
+  async (req, res): Promise<void> => {
+    const id = Number(req.params.id);
+    const parsedBody = AcceptSkillSuggestionBody.safeParse(req.body);
+    if (!Number.isSafeInteger(id) || id <= 0 || !parsedBody.success) {
+      sendApiError(req, res, 422, "VALIDATION_FAILED", "Choose a skill name, category, and your proficiency level.");
+      return;
+    }
+    const name = parsedBody.data.name.trim().replace(/\s+/g, " ");
+    const category = parsedBody.data.category.trim();
+    const level = parsedBody.data.level;
+    if (!name || !category) {
+      sendApiError(req, res, 422, "VALIDATION_FAILED", "Choose a skill name, category, and your proficiency level.");
+      return;
+    }
+
+    let createdSkill: typeof skillsTable.$inferSelect | undefined;
+    let duplicate = false;
+    let missing = false;
+    await db.transaction(async (tx) => {
+      await tx.select({ id: usersTable.id })
+        .from(usersTable)
+        .where(eq(usersTable.id, req.user!.userId))
+        .for("update");
+
+      const [suggestion] = await tx
+        .select()
+        .from(skillSuggestionsTable)
+        .where(and(
+          eq(skillSuggestionsTable.id, id),
+          eq(skillSuggestionsTable.userId, req.user!.userId),
+        ))
+        .for("update");
+      if (!suggestion) {
+        missing = true;
+        return;
+      }
+      if (suggestion.status !== "PENDING") return;
+
+      const currentSkills = await tx
+        .select({ name: skillsTable.name })
+        .from(skillsTable)
+        .where(eq(skillsTable.userId, req.user!.userId));
+      if (currentSkills.some((skill) => normalizeSkillName(skill.name) === normalizeSkillName(name))) {
+        duplicate = true;
+        return;
+      }
+
+      const evidence = Array.isArray(suggestion.evidence) ? suggestion.evidence : [];
+      const firstEvidence = evidence.find(isSuggestionEvidence);
+      [createdSkill] = await tx.insert(skillsTable).values({
+        userId: req.user!.userId,
+        name,
+        category,
+        level,
+        source: firstEvidence?.source ?? "STUDENT_PROVIDED",
+        sourceReference: firstEvidence?.sourceReference ?? null,
+        verificationStatus: "STUDENT_CONFIRMED",
+      }).returning();
+      await tx.update(skillSuggestionsTable)
+        .set({ name, category, status: "ACCEPTED", updatedAt: new Date() })
+        .where(eq(skillSuggestionsTable.id, suggestion.id));
+    });
+
+    if (missing) {
+      sendApiError(req, res, 404, "RESOURCE_NOT_FOUND", "This skill suggestion is no longer available.");
+      return;
+    }
+    if (duplicate) {
+      sendApiError(req, res, 409, "DUPLICATE_RECORD", "This skill already exists in your portfolio.");
+      return;
+    }
+    if (!createdSkill) {
+      sendApiError(req, res, 409, "INVALID_REQUEST", "This skill suggestion has already been reviewed.");
+      return;
+    }
+    res.status(201).json(createdSkill);
+  },
+);
+
+router.post(
+  "/students/skills/suggestions/:id/reject",
+  requireAuth,
+  requireRole("student"),
+  async (req, res): Promise<void> => {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      sendApiError(req, res, 422, "VALIDATION_FAILED", "Choose a valid skill suggestion.");
+      return;
+    }
+    const [suggestion] = await db.update(skillSuggestionsTable)
+      .set({ status: "REJECTED", updatedAt: new Date() })
+      .where(and(
+        eq(skillSuggestionsTable.id, id),
+        eq(skillSuggestionsTable.userId, req.user!.userId),
+        eq(skillSuggestionsTable.status, "PENDING"),
+      ))
+      .returning();
+    if (!suggestion) {
+      sendApiError(req, res, 404, "RESOURCE_NOT_FOUND", "This skill suggestion is no longer available.");
+      return;
+    }
+    res.json(suggestion);
   },
 );
 
@@ -504,6 +795,7 @@ router.post(
         endDate,
       })
       .returning();
+    await syncSkillSuggestionsForStudent(req.user!.userId);
     res.status(201).json({ ...project, techStack: project.techStack ?? [] });
   },
 );
@@ -528,6 +820,7 @@ router.patch(
       sendApiError(req, res, 404, "RESOURCE_NOT_FOUND", "The requested project could not be found.");
       return;
     }
+    await syncSkillSuggestionsForStudent(req.user!.userId);
     res.json({ ...project, techStack: project.techStack ?? [] });
   },
 );
@@ -978,6 +1271,9 @@ router.post(
       .set({ syncData: nextSync })
       .where(eq(codingProfilesTable.userId, uid))
       .returning();
+    if (platform === "github" && safeRefreshed.lastSyncStatus === "SUCCESS") {
+      await syncSkillSuggestionsForStudent(uid);
+    }
     res.json({
       platform,
       sync: safeRefreshed,

@@ -254,7 +254,10 @@ export const ListMySkillsResponseItem = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "level": zod.enum(['beginner', 'intermediate', 'advanced']),
-  "category": zod.string()
+  "category": zod.string(),
+  "source": zod.string().optional(),
+  "verificationStatus": zod.string().optional(),
+  "sourceReference": zod.string().nullish()
 })
 export const ListMySkillsResponse = zod.array(ListMySkillsResponseItem)
 
@@ -272,7 +275,100 @@ export const AddSkillResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "level": zod.enum(['beginner', 'intermediate', 'advanced']),
-  "category": zod.string()
+  "category": zod.string(),
+  "source": zod.string().optional(),
+  "verificationStatus": zod.string().optional(),
+  "sourceReference": zod.string().nullish()
+})
+
+
+/**
+ * @summary List pending skill suggestions
+ */
+export const ListMySkillSuggestionsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "evidence": zod.array(zod.object({
+  "source": zod.enum(['GITHUB_REPOSITORY_LANGUAGE', 'STUDENT_PROJECT_TECH_STACK']),
+  "sourceReference": zod.string().nullish(),
+  "sourceLabel": zod.string()
+})),
+  "status": zod.enum(['PENDING', 'ACCEPTED', 'REJECTED']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const ListMySkillSuggestionsResponse = zod.array(ListMySkillSuggestionsResponseItem)
+
+
+/**
+ * @summary Refresh skill suggestions from stored profile and project evidence
+ */
+export const RefreshMySkillSuggestionsResponseItem = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "evidence": zod.array(zod.object({
+  "source": zod.enum(['GITHUB_REPOSITORY_LANGUAGE', 'STUDENT_PROJECT_TECH_STACK']),
+  "sourceReference": zod.string().nullish(),
+  "sourceLabel": zod.string()
+})),
+  "status": zod.enum(['PENDING', 'ACCEPTED', 'REJECTED']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
+})
+export const RefreshMySkillSuggestionsResponse = zod.array(RefreshMySkillSuggestionsResponseItem)
+
+
+/**
+ * @summary Confirm a skill suggestion with student-selected category and proficiency
+ */
+export const AcceptSkillSuggestionParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const acceptSkillSuggestionBodyNameMax = 80;
+
+export const acceptSkillSuggestionBodyCategoryMax = 80;
+
+
+
+export const AcceptSkillSuggestionBody = zod.object({
+  "name": zod.string().max(acceptSkillSuggestionBodyNameMax),
+  "category": zod.string().max(acceptSkillSuggestionBodyCategoryMax),
+  "level": zod.enum(['beginner', 'intermediate', 'advanced'])
+})
+
+export const AcceptSkillSuggestionResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "level": zod.enum(['beginner', 'intermediate', 'advanced']),
+  "category": zod.string(),
+  "source": zod.string().optional(),
+  "verificationStatus": zod.string().optional(),
+  "sourceReference": zod.string().nullish()
+})
+
+
+/**
+ * @summary Reject a skill suggestion
+ */
+export const RejectSkillSuggestionParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const RejectSkillSuggestionResponse = zod.object({
+  "id": zod.number(),
+  "name": zod.string(),
+  "category": zod.string(),
+  "evidence": zod.array(zod.object({
+  "source": zod.enum(['GITHUB_REPOSITORY_LANGUAGE', 'STUDENT_PROJECT_TECH_STACK']),
+  "sourceReference": zod.string().nullish(),
+  "sourceLabel": zod.string()
+})),
+  "status": zod.enum(['PENDING', 'ACCEPTED', 'REJECTED']),
+  "createdAt": zod.coerce.date(),
+  "updatedAt": zod.coerce.date()
 })
 
 
@@ -1506,7 +1602,10 @@ export const GetStudentByIdResponse = zod.object({
   "id": zod.number(),
   "name": zod.string(),
   "level": zod.enum(['beginner', 'intermediate', 'advanced']),
-  "category": zod.string()
+  "category": zod.string(),
+  "source": zod.string().optional(),
+  "verificationStatus": zod.string().optional(),
+  "sourceReference": zod.string().nullish()
 })),
   "projects": zod.array(zod.object({
   "id": zod.number(),

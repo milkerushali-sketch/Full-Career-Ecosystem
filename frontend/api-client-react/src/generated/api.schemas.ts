@@ -196,6 +196,10 @@ export interface Skill {
   name: string;
   level: SkillLevel;
   category: string;
+  source?: string;
+  verificationStatus?: string;
+  /** @nullable */
+  sourceReference?: string | null;
 }
 
 export type SkillInputLevel = typeof SkillInputLevel[keyof typeof SkillInputLevel];
@@ -211,6 +215,57 @@ export interface SkillInput {
   name: string;
   level: SkillInputLevel;
   category: string;
+}
+
+export type SkillSuggestionEvidenceItemSource = typeof SkillSuggestionEvidenceItemSource[keyof typeof SkillSuggestionEvidenceItemSource];
+
+
+export const SkillSuggestionEvidenceItemSource = {
+  GITHUB_REPOSITORY_LANGUAGE: 'GITHUB_REPOSITORY_LANGUAGE',
+  STUDENT_PROJECT_TECH_STACK: 'STUDENT_PROJECT_TECH_STACK',
+} as const;
+
+export type SkillSuggestionEvidenceItem = {
+  source: SkillSuggestionEvidenceItemSource;
+  /** @nullable */
+  sourceReference?: string | null;
+  sourceLabel: string;
+};
+
+export type SkillSuggestionStatus = typeof SkillSuggestionStatus[keyof typeof SkillSuggestionStatus];
+
+
+export const SkillSuggestionStatus = {
+  PENDING: 'PENDING',
+  ACCEPTED: 'ACCEPTED',
+  REJECTED: 'REJECTED',
+} as const;
+
+export interface SkillSuggestion {
+  id: number;
+  name: string;
+  category: string;
+  evidence: SkillSuggestionEvidenceItem[];
+  status: SkillSuggestionStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type SkillSuggestionAcceptLevel = typeof SkillSuggestionAcceptLevel[keyof typeof SkillSuggestionAcceptLevel];
+
+
+export const SkillSuggestionAcceptLevel = {
+  beginner: 'beginner',
+  intermediate: 'intermediate',
+  advanced: 'advanced',
+} as const;
+
+export interface SkillSuggestionAccept {
+  /** @maxLength 80 */
+  name: string;
+  /** @maxLength 80 */
+  category: string;
+  level: SkillSuggestionAcceptLevel;
 }
 
 export interface Project {

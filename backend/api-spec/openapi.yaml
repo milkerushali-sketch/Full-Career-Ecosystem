@@ -282,6 +282,88 @@ paths:
               schema:
                 $ref: "#/components/schemas/Skill"
 
+  /students/skills/suggestions:
+    get:
+      operationId: listMySkillSuggestions
+      tags: [skills]
+      summary: List pending skill suggestions
+      responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
+        "200":
+          description: Pending suggestions with supporting sources
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SkillSuggestion"
+
+  /students/skills/suggestions/refresh:
+    post:
+      operationId: refreshMySkillSuggestions
+      tags: [skills]
+      summary: Refresh skill suggestions from stored profile and project evidence
+      responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
+        "200":
+          description: Current pending suggestions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SkillSuggestion"
+
+  /students/skills/suggestions/{id}/accept:
+    post:
+      operationId: acceptSkillSuggestion
+      tags: [skills]
+      summary: Confirm a skill suggestion with student-selected category and proficiency
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SkillSuggestionAccept"
+      responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
+        "201":
+          description: Confirmed skill
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Skill"
+
+  /students/skills/suggestions/{id}/reject:
+    post:
+      operationId: rejectSkillSuggestion
+      tags: [skills]
+      summary: Reject a skill suggestion
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
+        "200":
+          description: Rejected suggestion
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SkillSuggestion"
+
   /students/skills/{id}:
     delete:
       operationId: removeSkill
@@ -1567,6 +1649,12 @@ components:
           enum: [beginner, intermediate, advanced]
         category:
           type: string
+        source:
+          type: string
+        verificationStatus:
+          type: string
+        sourceReference:
+          type: [string, "null"]
 
     SkillInput:
       type: object
@@ -1579,6 +1667,53 @@ components:
           enum: [beginner, intermediate, advanced]
         category:
           type: string
+
+    SkillSuggestion:
+      type: object
+      required: [id, name, category, evidence, status, createdAt, updatedAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        category:
+          type: string
+        evidence:
+          type: array
+          items:
+            type: object
+            required: [source, sourceLabel]
+            properties:
+              source:
+                type: string
+                enum: [GITHUB_REPOSITORY_LANGUAGE, STUDENT_PROJECT_TECH_STACK]
+              sourceReference:
+                type: [string, "null"]
+              sourceLabel:
+                type: string
+        status:
+          type: string
+          enum: [PENDING, ACCEPTED, REJECTED]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    SkillSuggestionAccept:
+      type: object
+      required: [name, category, level]
+      properties:
+        name:
+          type: string
+          maxLength: 80
+        category:
+          type: string
+          maxLength: 80
+        level:
+          type: string
+          enum: [beginner, intermediate, advanced]
 
     # ─── Project ──────────────────────────────────────────────────────────────
     Project:

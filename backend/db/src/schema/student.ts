@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, numeric, boolean, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, numeric, boolean, timestamp, jsonb, uniqueIndex } from "drizzle-orm/pg-core";
 import { usersTable } from "./users";
 
 export const studentProfilesTable = pgTable("student_profiles", {
@@ -34,7 +34,25 @@ export const skillsTable = pgTable("skills", {
   name: text("name").notNull(),
   level: text("level").notNull().default("beginner"), // 'beginner'|'intermediate'|'advanced'
   category: text("category").notNull(),
+  source: text("source").notNull().default("STUDENT_PROVIDED"),
+  verificationStatus: text("verification_status").notNull().default("STUDENT_CONFIRMED"),
+  sourceReference: text("source_reference"),
 });
+
+export const skillSuggestionsTable = pgTable("skill_suggestions", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => usersTable.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  normalizedName: text("normalized_name").notNull(),
+  category: text("category").notNull(),
+  evidence: jsonb("evidence").notNull().default([]),
+  status: text("status").notNull().default("PENDING"),
+  createdAt: timestamp("created_at").notNull().defaultNow(),
+  updatedAt: timestamp("updated_at").notNull().defaultNow(),
+}, (table) => ({
+  userNormalizedNameUnique: uniqueIndex("skill_suggestions_user_normalized_name_idx")
+    .on(table.userId, table.normalizedName),
+}));
 
 export const projectsTable = pgTable("projects", {
   id: serial("id").primaryKey(),
@@ -107,6 +125,7 @@ export const aiAnalysesTable = pgTable("ai_analyses", {
 export type StudentProfile = typeof studentProfilesTable.$inferSelect;
 export type SemesterRecord = typeof semesterRecordsTable.$inferSelect;
 export type Skill = typeof skillsTable.$inferSelect;
+export type SkillSuggestion = typeof skillSuggestionsTable.$inferSelect;
 export type Project = typeof projectsTable.$inferSelect;
 export type Internship = typeof internshipsTable.$inferSelect;
 export type Certification = typeof certificationsTable.$inferSelect;

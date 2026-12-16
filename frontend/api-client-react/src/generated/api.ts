@@ -68,6 +68,8 @@ import type {
   Skill,
   SkillGapItem,
   SkillInput,
+  SkillSuggestion,
+  SkillSuggestionAccept,
   StartGitHubCodingProfileOAuth200,
   StudentDashboard,
   StudentDetail,
@@ -1063,6 +1065,297 @@ export const useAddSkill = <TError = ErrorType<ApiErrorResponseResponse>,
         TContext
       > => {
       return useMutation(getAddSkillMutationOptions(options));
+    }
+
+export const getListMySkillSuggestionsUrl = () => {
+
+
+
+
+  return `/api/students/skills/suggestions`
+}
+
+/**
+ * @summary List pending skill suggestions
+ */
+export const listMySkillSuggestions = async ( options?: RequestInit): Promise<SkillSuggestion[]> => {
+
+  return customFetch<SkillSuggestion[]>(getListMySkillSuggestionsUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListMySkillSuggestionsQueryKey = () => {
+    return [
+    `/api/students/skills/suggestions`
+    ] as const;
+    }
+
+
+export const getListMySkillSuggestionsQueryOptions = <TData = Awaited<ReturnType<typeof listMySkillSuggestions>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMySkillSuggestions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListMySkillSuggestionsQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listMySkillSuggestions>>> = ({ signal }) => listMySkillSuggestions({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listMySkillSuggestions>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListMySkillSuggestionsQueryResult = NonNullable<Awaited<ReturnType<typeof listMySkillSuggestions>>>
+export type ListMySkillSuggestionsQueryError = ErrorType<ApiErrorResponseResponse>
+
+
+/**
+ * @summary List pending skill suggestions
+ */
+
+export function useListMySkillSuggestions<TData = Awaited<ReturnType<typeof listMySkillSuggestions>>, TError = ErrorType<ApiErrorResponseResponse>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMySkillSuggestions>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListMySkillSuggestionsQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
+export const getRefreshMySkillSuggestionsUrl = () => {
+
+
+
+
+  return `/api/students/skills/suggestions/refresh`
+}
+
+/**
+ * @summary Refresh skill suggestions from stored profile and project evidence
+ */
+export const refreshMySkillSuggestions = async ( options?: RequestInit): Promise<SkillSuggestion[]> => {
+
+  return customFetch<SkillSuggestion[]>(getRefreshMySkillSuggestionsUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRefreshMySkillSuggestionsMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshMySkillSuggestions>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof refreshMySkillSuggestions>>, TError,void, TContext> => {
+
+const mutationKey = ['refreshMySkillSuggestions'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof refreshMySkillSuggestions>>, void> = () => {
+
+
+          return  refreshMySkillSuggestions(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RefreshMySkillSuggestionsMutationResult = NonNullable<Awaited<ReturnType<typeof refreshMySkillSuggestions>>>
+
+    export type RefreshMySkillSuggestionsMutationError = ErrorType<ApiErrorResponseResponse>
+
+    /**
+ * @summary Refresh skill suggestions from stored profile and project evidence
+ */
+export const useRefreshMySkillSuggestions = <TError = ErrorType<ApiErrorResponseResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshMySkillSuggestions>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof refreshMySkillSuggestions>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getRefreshMySkillSuggestionsMutationOptions(options));
+    }
+
+export const getAcceptSkillSuggestionUrl = (id: number,) => {
+
+
+
+
+  return `/api/students/skills/suggestions/${id}/accept`
+}
+
+/**
+ * @summary Confirm a skill suggestion with student-selected category and proficiency
+ */
+export const acceptSkillSuggestion = async (id: number,
+    skillSuggestionAccept: SkillSuggestionAccept, options?: RequestInit): Promise<Skill> => {
+
+  return customFetch<Skill>(getAcceptSkillSuggestionUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(skillSuggestionAccept)
+  }
+);}
+
+
+
+
+
+export const getAcceptSkillSuggestionMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptSkillSuggestion>>, TError,{id: number;data: BodyType<SkillSuggestionAccept>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof acceptSkillSuggestion>>, TError,{id: number;data: BodyType<SkillSuggestionAccept>}, TContext> => {
+
+const mutationKey = ['acceptSkillSuggestion'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof acceptSkillSuggestion>>, {id: number;data: BodyType<SkillSuggestionAccept>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  acceptSkillSuggestion(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AcceptSkillSuggestionMutationResult = NonNullable<Awaited<ReturnType<typeof acceptSkillSuggestion>>>
+    export type AcceptSkillSuggestionMutationBody = BodyType<SkillSuggestionAccept>
+    export type AcceptSkillSuggestionMutationError = ErrorType<ApiErrorResponseResponse>
+
+    /**
+ * @summary Confirm a skill suggestion with student-selected category and proficiency
+ */
+export const useAcceptSkillSuggestion = <TError = ErrorType<ApiErrorResponseResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof acceptSkillSuggestion>>, TError,{id: number;data: BodyType<SkillSuggestionAccept>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof acceptSkillSuggestion>>,
+        TError,
+        {id: number;data: BodyType<SkillSuggestionAccept>},
+        TContext
+      > => {
+      return useMutation(getAcceptSkillSuggestionMutationOptions(options));
+    }
+
+export const getRejectSkillSuggestionUrl = (id: number,) => {
+
+
+
+
+  return `/api/students/skills/suggestions/${id}/reject`
+}
+
+/**
+ * @summary Reject a skill suggestion
+ */
+export const rejectSkillSuggestion = async (id: number, options?: RequestInit): Promise<SkillSuggestion> => {
+
+  return customFetch<SkillSuggestion>(getRejectSkillSuggestionUrl(id),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRejectSkillSuggestionMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rejectSkillSuggestion>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof rejectSkillSuggestion>>, TError,{id: number}, TContext> => {
+
+const mutationKey = ['rejectSkillSuggestion'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof rejectSkillSuggestion>>, {id: number}> = (props) => {
+          const {id} = props ?? {};
+
+          return  rejectSkillSuggestion(id,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RejectSkillSuggestionMutationResult = NonNullable<Awaited<ReturnType<typeof rejectSkillSuggestion>>>
+
+    export type RejectSkillSuggestionMutationError = ErrorType<ApiErrorResponseResponse>
+
+    /**
+ * @summary Reject a skill suggestion
+ */
+export const useRejectSkillSuggestion = <TError = ErrorType<ApiErrorResponseResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof rejectSkillSuggestion>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof rejectSkillSuggestion>>,
+        TError,
+        {id: number},
+        TContext
+      > => {
+      return useMutation(getRejectSkillSuggestionMutationOptions(options));
     }
 
 export const getRemoveSkillUrl = (id: number,) => {

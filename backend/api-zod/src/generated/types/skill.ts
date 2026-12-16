@@ -12,4 +12,8 @@ export interface Skill {
   name: string;
   level: SkillLevel;
   category: string;
+  source?: string;
+  verificationStatus?: string;
+  /** @nullable */
+  sourceReference?: string | null;
 }
