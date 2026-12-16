@@ -32,4 +32,6 @@ export interface StudentProfile {
   resumeUrl?: string | null;
   /** @nullable */
   photoUrl?: string | null;
+  /** @nullable */
+  departmentId?: number | null;
 }

@@ -485,6 +485,84 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/CodingProfiles"
+  /students/coding-profiles/{platform}/refresh:
+    post:
+      operationId: refreshCodingProfile
+      tags: [students]
+      summary: Refresh supported public or official platform data
+      parameters:
+        - name: platform
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [github, leetcode, hackerrank, codeforces, duolingo]
+      responses:
+        "200":
+          description: Refreshed platform synchronization result
+          content:
+            application/json:
+               schema:
+                 $ref: "#/components/schemas/CodingProfileRefresh"
+  /students/coding-profiles/{platform}:
+    delete:
+      operationId: disconnectCodingProfile
+      tags: [students]
+      summary: Disconnect a linked coding profile
+      parameters:
+        - name: platform
+          in: path
+          required: true
+          schema:
+            type: string
+            enum: [github, leetcode, hackerrank, codeforces, duolingo]
+      responses:
+        "200":
+          description: Disconnected and local credentials cleared
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [revocationStatus]
+                properties:
+                  revocationStatus:
+                    type: string
+                    enum: [REVOKED, FAILED, NOT_REQUIRED]
+  /students/coding-profiles/github/oauth/start:
+    post:
+      operationId: startGitHubCodingProfileOAuth
+      tags: [students]
+      summary: Start official GitHub account verification
+      responses:
+        "200":
+          description: GitHub OAuth authorization URL
+          content:
+            application/json:
+               schema:
+                 type: object
+                 required: [url]
+                 properties:
+                   url:
+                     type: string
+  /students/coding-profiles/github/oauth/callback:
+    get:
+      operationId: completeGitHubCodingProfileOAuth
+      tags: [students]
+      summary: Complete GitHub OAuth account verification
+      parameters:
+        - name: code
+          in: query
+          required: true
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "302":
+          description: Redirect to the coding profiles page with verification result
 
   # ─── AI Analysis ─────────────────────────────────────────────────────────────
   /students/ai-analysis:
@@ -549,14 +627,7 @@ paths:
         content:
           multipart/form-data:
             schema:
-              type: object
-              required: [file]
-              properties:
-                file:
-                  type: string
-                  format: binary
-                companyId:
-                  type: integer
+              $ref: "#/components/schemas/ResumeUploadBody"
       responses:
         "200":
           description: ATS analysis of the uploaded resume
@@ -1523,16 +1594,49 @@ components:
           type: ["string", "null"]
         leetcodeUsername:
           type: ["string", "null"]
+        leetcodeUrl:
+          type: ["string", "null"]
         leetcodeSolved:
           type: ["integer", "null"]
         hackerrankUsername:
+          type: ["string", "null"]
+        hackerrankUrl:
           type: ["string", "null"]
         hackerrankBadges:
           type: ["integer", "null"]
         codeforcesUsername:
           type: ["string", "null"]
+        codeforcesUrl:
+          type: ["string", "null"]
         codeforcesRating:
           type: ["integer", "null"]
+        duolingoUsername:
+          type: ["string", "null"]
+        duolingoUrl:
+          type: ["string", "null"]
+        syncData:
+          type: object
+          properties:
+            github:
+              $ref: "#/components/schemas/PlatformSync"
+            leetcode:
+              $ref: "#/components/schemas/PlatformSync"
+            hackerrank:
+              $ref: "#/components/schemas/PlatformSync"
+            codeforces:
+              $ref: "#/components/schemas/PlatformSync"
+            duolingo:
+              $ref: "#/components/schemas/PlatformSync"
+
+    ResumeUploadBody:
+      type: object
+      required: [file]
+      properties:
+        file:
+          type: string
+          format: binary
+        companyId:
+          type: integer
 
     CodingProfilesUpdate:
       type: object
@@ -1543,16 +1647,104 @@ components:
           type: string
         leetcodeUsername:
           type: string
+        leetcodeUrl:
+          type: string
         leetcodeSolved:
           type: integer
         hackerrankUsername:
+          type: string
+        hackerrankUrl:
           type: string
         hackerrankBadges:
           type: integer
         codeforcesUsername:
           type: string
+        codeforcesUrl:
+          type: string
         codeforcesRating:
           type: integer
+        duolingoUsername:
+          type: string
+        duolingoUrl:
+          type: string
+
+    PlatformSync:
+      type: object
+      required:
+        [status, accountExists, ownershipVerified, verificationStatus, verificationMethod, verifiedAt, dataSource, lastSyncedAt, lastSyncStatus, stats]
+      properties:
+        status:
+          type: string
+          enum: [NOT_LINKED, PENDING, PROFILE_FOUND, VERIFIED, OWNERSHIP_UNCONFIRMED, PROFILE_NOT_FOUND, VERIFICATION_FAILED, PROVIDER_UNAVAILABLE]
+        accountExists:
+          type: ["boolean", "null"]
+        ownershipVerified:
+          type: boolean
+        verificationStatus:
+          type: string
+          enum: [NOT_LINKED, PENDING, PROFILE_FOUND, VERIFIED, OWNERSHIP_UNCONFIRMED, PROFILE_NOT_FOUND, VERIFICATION_FAILED, PROVIDER_UNAVAILABLE]
+        verificationMethod:
+          type: string
+        verifiedAt:
+          type: ["string", "null"]
+          format: date-time
+        dataSource:
+          type: string
+        lastSyncedAt:
+          type: ["string", "null"]
+          format: date-time
+        lastSyncStatus:
+          type: string
+          enum: [SUCCESS, FAILED, UNAVAILABLE, PENDING]
+        stats:
+          type: object
+          properties:
+            rating:
+              type: ["integer", "number", "string", "null"]
+            maxRating:
+              type: ["integer", "number", "string", "null"]
+            rank:
+              type: ["integer", "number", "string", "null"]
+            maxRank:
+              type: ["integer", "number", "string", "null"]
+            contestCount:
+              type: ["integer", "number", "string", "null"]
+            contribution:
+              type: ["integer", "number", "string", "null"]
+            problemsSolved:
+              type: ["integer", "number", "string", "null"]
+            publicRepos:
+              type: ["integer", "number", "string", "null"]
+            followers:
+              type: ["integer", "number", "string", "null"]
+            following:
+              type: ["integer", "number", "string", "null"]
+            recentRepositories:
+              type: ["string", "null"]
+        error:
+          type: ["string", "null"]
+
+    CodingProfileRefresh:
+      type: object
+      required: [platform, sync, profile]
+      properties:
+        platform:
+          type: string
+        sync:
+          $ref: "#/components/schemas/PlatformSync"
+        profile:
+          type: object
+          properties:
+            githubUsername:
+              type: ["string", "null"]
+            leetcodeUsername:
+              type: ["string", "null"]
+            hackerrankUsername:
+              type: ["string", "null"]
+            codeforcesUsername:
+              type: ["string", "null"]
+            duolingoUsername:
+              type: ["string", "null"]
 
     # ─── AI Analysis ──────────────────────────────────────────────────────────
     AIAnalysis:

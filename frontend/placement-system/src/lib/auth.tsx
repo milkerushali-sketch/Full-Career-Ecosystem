@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { User } from "@workspace/api-client-react";
-import { setAuthTokenGetter } from "@workspace/api-client-react";
+import { setAuthTokenGetter, setAuthUnauthorizedHandler } from "@workspace/api-client-react";
 
 interface AuthContextType {
   user: User | null;
@@ -24,6 +24,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     const storedUser = localStorage.getItem("placement_user");
 
     setAuthTokenGetter(() => localStorage.getItem("placement_token"));
+    const clearSession = () => {
+      localStorage.removeItem("placement_token");
+      localStorage.removeItem("placement_user");
+      setToken(null);
+      setUser(null);
+    };
+    setAuthUnauthorizedHandler(clearSession);
 
     const restoreSession = async () => {
       if (!storedToken || !storedUser) {
@@ -39,6 +46,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         const response = await fetch("/api/auth/me", {
           headers: { Authorization: `Bearer ${storedToken}` },
         });
+        if (response.status === 401 || response.status === 404) {
+          clearSession();
+          return;
+        }
         if (response.ok) {
           const freshUser = (await response.json()) as User;
           localStorage.setItem("placement_user", JSON.stringify(freshUser));
@@ -56,6 +67,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     };
 
     void restoreSession();
+    return () => setAuthUnauthorizedHandler(null);
   }, []);
 
   const login = (newToken: string, newUser: User) => {

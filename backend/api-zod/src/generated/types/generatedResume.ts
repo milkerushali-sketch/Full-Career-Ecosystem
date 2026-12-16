@@ -5,6 +5,7 @@
  * Student Career Development and Placement Readiness System API
  * OpenAPI spec version: 0.1.0
  */
+import type { GeneratedResumeGeneratedBy } from './generatedResumeGeneratedBy';
 import type { ResumeContact } from './resumeContact';
 import type { ResumeEducation } from './resumeEducation';
 import type { ResumeSection } from './resumeSection';
@@ -21,4 +22,5 @@ export interface GeneratedResume {
   codingProfiles: string[];
   atsTips: string[];
   formattedText: string;
+  generatedBy?: GeneratedResumeGeneratedBy;
 }

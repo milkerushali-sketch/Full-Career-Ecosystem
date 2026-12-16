@@ -64,7 +64,30 @@ router.post("/students/resume/build", requireAuth, requireRole("student"), async
     internships,
     certifications,
     semesters: semesters.map(s => ({ semester: s.semester, sgpa: parseFloat(s.sgpa), year: s.year })),
-    codingProfile: coding ?? null,
+    codingProfile: coding ? {
+      githubUsername: coding.githubUsername,
+      githubUrl: coding.githubUrl,
+      leetcodeUsername: coding.leetcodeUsername,
+      leetcodeUrl: coding.leetcodeUrl,
+      hackerrankUsername: coding.hackerrankUsername,
+      hackerrankUrl: coding.hackerrankUrl,
+      codeforcesUsername: coding.codeforcesUsername,
+      codeforcesUrl: coding.codeforcesUrl,
+      duolingoUsername: coding.duolingoUsername,
+      duolingoUrl: coding.duolingoUrl,
+      syncData: (coding.syncData as Record<string, {
+        status: string;
+        dataSource: string;
+        lastSyncedAt: string | null;
+        stats: Record<string, number | string | null>;
+        accountExists: boolean | null;
+        ownershipVerified: boolean;
+        verificationStatus: string;
+        verificationMethod: string;
+        verifiedAt: string | null;
+        lastSyncStatus: string;
+      }>) ?? null,
+    } : null,
   });
 
   res.json(resume);

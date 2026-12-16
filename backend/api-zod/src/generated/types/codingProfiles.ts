@@ -5,6 +5,7 @@
  * Student Career Development and Placement Readiness System API
  * OpenAPI spec version: 0.1.0
  */
+import type { CodingProfilesSyncData } from './codingProfilesSyncData';
 
 export interface CodingProfiles {
   /** @nullable */
@@ -14,13 +15,24 @@ export interface CodingProfiles {
   /** @nullable */
   leetcodeUsername?: string | null;
   /** @nullable */
+  leetcodeUrl?: string | null;
+  /** @nullable */
   leetcodeSolved?: number | null;
   /** @nullable */
   hackerrankUsername?: string | null;
+  /** @nullable */
+  hackerrankUrl?: string | null;
   /** @nullable */
   hackerrankBadges?: number | null;
   /** @nullable */
   codeforcesUsername?: string | null;
   /** @nullable */
+  codeforcesUrl?: string | null;
+  /** @nullable */
   codeforcesRating?: number | null;
+  /** @nullable */
+  duolingoUsername?: string | null;
+  /** @nullable */
+  duolingoUrl?: string | null;
+  syncData?: CodingProfilesSyncData;
 }

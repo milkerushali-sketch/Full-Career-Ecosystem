@@ -1,5 +1,6 @@
 // Simulated AI analysis engine — rule-based scoring that mirrors what a
 // Python/ML service would produce.
+import type { CodingProfileSyncData } from "./codingProfiles";
 
 interface SkillRow {
   name: string;
@@ -8,10 +9,7 @@ interface SkillRow {
 }
 
 interface CodingProfile {
-  leetcodeSolved?: number | null;
-  githubUsername?: string | null;
-  hackerrankUsername?: string | null;
-  codeforcesRating?: number | null;
+  syncData?: CodingProfileSyncData | null;
 }
 
 interface AnalysisInput {
@@ -58,9 +56,19 @@ export function computeAIAnalysis(input: AnalysisInput) {
   const projectScore = Math.min(projectCount * 4, 16);             // 0–16
   const certScore = Math.min(certCount * 3, 12);                   // 0–12
   const internScore = Math.min(internCount * 5, 15);               // 0–15
-  const codingScore = codingProfile
-    ? Math.min((codingProfile.leetcodeSolved ?? 0) / 20 + (codingProfile.codeforcesRating ?? 0) / 200 + (codingProfile.hackerrankUsername ? 2 : 0), 8)
-    : 0;                                                            // 0–8
+  const syncedStats = (platform: "leetcode" | "codeforces") => {
+    const profile = codingProfile?.syncData?.[platform];
+    return profile?.lastSyncStatus === "SUCCESS" && profile.accountExists
+      ? profile.stats
+      : {};
+  };
+  const leetcodeSolved = syncedStats("leetcode").problemsSolved;
+  const codeforcesRating = syncedStats("codeforces").rating;
+  const codingScore = Math.min(
+    (typeof leetcodeSolved === "number" ? leetcodeSolved : 0) / 20 +
+    (typeof codeforcesRating === "number" ? codeforcesRating : 0) / 200,
+    8,
+  );                                                            // 0–8
   const resumeBonus = hasResume ? 4 : 0;                           // 0–4
   const backlogPenalty = Math.min(backlogs * 3, 15);               // penalty
   const readinessScore = Math.max(0, Math.min(100, Math.round(
@@ -126,8 +134,10 @@ export function computeAIAnalysis(input: AnalysisInput) {
 
   if (backlogs > 0) weaknesses.push(`${backlogs} active backlog(s) reduce company eligibility`);
 
-  if (codingProfile?.leetcodeSolved && codingProfile.leetcodeSolved >= 100)
-    strengths.push(`${codingProfile.leetcodeSolved} LeetCode problems solved`);
+  if (typeof leetcodeSolved === "number" && leetcodeSolved >= 100) {
+    const ownership = codingProfile?.syncData?.leetcode?.ownershipVerified;
+    strengths.push(`LeetCode public profile reports ${leetcodeSolved} accepted solutions${ownership ? " (ownership verified)" : " (ownership unconfirmed)"}`);
+  }
 
   if (!hasResume) weaknesses.push("No resume uploaded — upload your resume to unlock AI resume scoring");
 

@@ -78,11 +78,18 @@ export const codingProfilesTable = pgTable("coding_profiles", {
   githubUsername: text("github_username"),
   githubUrl: text("github_url"),
   leetcodeUsername: text("leetcode_username"),
+  leetcodeUrl: text("leetcode_url"),
   leetcodeSolved: integer("leetcode_solved"),
   hackerrankUsername: text("hackerrank_username"),
+  hackerrankUrl: text("hackerrank_url"),
   hackerrankBadges: integer("hackerrank_badges"),
   codeforcesUsername: text("codeforces_username"),
+  codeforcesUrl: text("codeforces_url"),
   codeforcesRating: integer("codeforces_rating"),
+  duolingoUsername: text("duolingo_username"),
+  duolingoUrl: text("duolingo_url"),
+  githubAccessTokenEncrypted: text("github_access_token_encrypted"),
+  syncData: jsonb("sync_data").notNull().default({}),
 });
 
 export const aiAnalysesTable = pgTable("ai_analyses", {

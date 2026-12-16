@@ -10,9 +10,14 @@ export interface CodingProfilesUpdate {
   githubUsername?: string;
   githubUrl?: string;
   leetcodeUsername?: string;
+  leetcodeUrl?: string;
   leetcodeSolved?: number;
   hackerrankUsername?: string;
+  hackerrankUrl?: string;
   hackerrankBadges?: number;
   codeforcesUsername?: string;
+  codeforcesUrl?: string;
   codeforcesRating?: number;
+  duolingoUsername?: string;
+  duolingoUrl?: string;
 }

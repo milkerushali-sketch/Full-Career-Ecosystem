@@ -29,15 +29,18 @@ import type {
   CertificationInput,
   ChangePasswordBody,
   ChangePasswordResponse,
+  CodingProfileRefresh,
   CodingProfiles,
   CodingProfilesUpdate,
   Company,
   CompanyEligibility,
   CompanyInput,
   CompanyUpdate,
+  CompleteGitHubCodingProfileOAuthParams,
   Department,
   DepartmentInput,
   DepartmentUpdate,
+  DisconnectCodingProfile200,
   GeneratedResume,
   HealthStatus,
   Internship,
@@ -58,9 +61,12 @@ import type {
   ProjectInput,
   ProjectUpdate,
   RegisterInput,
+  ResumeUploadAnalysis,
+  ResumeUploadBody,
   Skill,
   SkillGapItem,
   SkillInput,
+  StartGitHubCodingProfileOAuth200,
   StudentDashboard,
   StudentDetail,
   StudentProfile,
@@ -2077,6 +2083,303 @@ export const useUpdateCodingProfiles = <TError = ErrorType<unknown>,
       return useMutation(getUpdateCodingProfilesMutationOptions(options));
     }
 
+export const getRefreshCodingProfileUrl = (platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo',) => {
+
+
+
+
+  return `/api/students/coding-profiles/${platform}/refresh`
+}
+
+/**
+ * @summary Refresh supported public or official platform data
+ */
+export const refreshCodingProfile = async (platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo', options?: RequestInit): Promise<CodingProfileRefresh> => {
+
+  return customFetch<CodingProfileRefresh>(getRefreshCodingProfileUrl(platform),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getRefreshCodingProfileMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshCodingProfile>>, TError,{platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo'}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof refreshCodingProfile>>, TError,{platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo'}, TContext> => {
+
+const mutationKey = ['refreshCodingProfile'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof refreshCodingProfile>>, {platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo'}> = (props) => {
+          const {platform} = props ?? {};
+
+          return  refreshCodingProfile(platform,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RefreshCodingProfileMutationResult = NonNullable<Awaited<ReturnType<typeof refreshCodingProfile>>>
+
+    export type RefreshCodingProfileMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Refresh supported public or official platform data
+ */
+export const useRefreshCodingProfile = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshCodingProfile>>, TError,{platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo'}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof refreshCodingProfile>>,
+        TError,
+        {platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo'},
+        TContext
+      > => {
+      return useMutation(getRefreshCodingProfileMutationOptions(options));
+    }
+
+export const getDisconnectCodingProfileUrl = (platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo',) => {
+
+
+
+
+  return `/api/students/coding-profiles/${platform}`
+}
+
+/**
+ * @summary Disconnect a linked coding profile
+ */
+export const disconnectCodingProfile = async (platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo', options?: RequestInit): Promise<DisconnectCodingProfile200> => {
+
+  return customFetch<DisconnectCodingProfile200>(getDisconnectCodingProfileUrl(platform),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+
+export const getDisconnectCodingProfileMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disconnectCodingProfile>>, TError,{platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo'}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof disconnectCodingProfile>>, TError,{platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo'}, TContext> => {
+
+const mutationKey = ['disconnectCodingProfile'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof disconnectCodingProfile>>, {platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo'}> = (props) => {
+          const {platform} = props ?? {};
+
+          return  disconnectCodingProfile(platform,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type DisconnectCodingProfileMutationResult = NonNullable<Awaited<ReturnType<typeof disconnectCodingProfile>>>
+
+    export type DisconnectCodingProfileMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Disconnect a linked coding profile
+ */
+export const useDisconnectCodingProfile = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disconnectCodingProfile>>, TError,{platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo'}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof disconnectCodingProfile>>,
+        TError,
+        {platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo'},
+        TContext
+      > => {
+      return useMutation(getDisconnectCodingProfileMutationOptions(options));
+    }
+
+export const getStartGitHubCodingProfileOAuthUrl = () => {
+
+
+
+
+  return `/api/students/coding-profiles/github/oauth/start`
+}
+
+/**
+ * @summary Start official GitHub account verification
+ */
+export const startGitHubCodingProfileOAuth = async ( options?: RequestInit): Promise<StartGitHubCodingProfileOAuth200> => {
+
+  return customFetch<StartGitHubCodingProfileOAuth200>(getStartGitHubCodingProfileOAuthUrl(),
+  {
+    ...options,
+    method: 'POST'
+
+
+  }
+);}
+
+
+
+
+
+export const getStartGitHubCodingProfileOAuthMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startGitHubCodingProfileOAuth>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof startGitHubCodingProfileOAuth>>, TError,void, TContext> => {
+
+const mutationKey = ['startGitHubCodingProfileOAuth'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof startGitHubCodingProfileOAuth>>, void> = () => {
+
+
+          return  startGitHubCodingProfileOAuth(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type StartGitHubCodingProfileOAuthMutationResult = NonNullable<Awaited<ReturnType<typeof startGitHubCodingProfileOAuth>>>
+
+    export type StartGitHubCodingProfileOAuthMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Start official GitHub account verification
+ */
+export const useStartGitHubCodingProfileOAuth = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startGitHubCodingProfileOAuth>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof startGitHubCodingProfileOAuth>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getStartGitHubCodingProfileOAuthMutationOptions(options));
+    }
+
+export const getCompleteGitHubCodingProfileOAuthUrl = (params: CompleteGitHubCodingProfileOAuthParams,) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value))
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/api/students/coding-profiles/github/oauth/callback?${stringifiedParams}` : `/api/students/coding-profiles/github/oauth/callback`
+}
+
+/**
+ * @summary Complete GitHub OAuth account verification
+ */
+export const completeGitHubCodingProfileOAuth = async (params: CompleteGitHubCodingProfileOAuthParams, options?: RequestInit): Promise<unknown> => {
+
+  return customFetch<unknown>(getCompleteGitHubCodingProfileOAuthUrl(params),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getCompleteGitHubCodingProfileOAuthQueryKey = (params?: CompleteGitHubCodingProfileOAuthParams,) => {
+    return [
+    `/api/students/coding-profiles/github/oauth/callback`, ...(params ? [params] : [])
+    ] as const;
+    }
+
+
+export const getCompleteGitHubCodingProfileOAuthQueryOptions = <TData = Awaited<ReturnType<typeof completeGitHubCodingProfileOAuth>>, TError = ErrorType<void>>(params: CompleteGitHubCodingProfileOAuthParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof completeGitHubCodingProfileOAuth>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getCompleteGitHubCodingProfileOAuthQueryKey(params);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof completeGitHubCodingProfileOAuth>>> = ({ signal }) => completeGitHubCodingProfileOAuth(params, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof completeGitHubCodingProfileOAuth>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type CompleteGitHubCodingProfileOAuthQueryResult = NonNullable<Awaited<ReturnType<typeof completeGitHubCodingProfileOAuth>>>
+export type CompleteGitHubCodingProfileOAuthQueryError = ErrorType<void>
+
+
+/**
+ * @summary Complete GitHub OAuth account verification
+ */
+
+export function useCompleteGitHubCodingProfileOAuth<TData = Awaited<ReturnType<typeof completeGitHubCodingProfileOAuth>>, TError = ErrorType<void>>(
+ params: CompleteGitHubCodingProfileOAuthParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof completeGitHubCodingProfileOAuth>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getCompleteGitHubCodingProfileOAuthQueryOptions(params,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+
+
+
+
+
+
 export const getGetAIAnalysisUrl = () => {
 
 
@@ -2371,6 +2674,82 @@ export const useBuildAIResume = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getBuildAIResumeMutationOptions(options));
+    }
+
+export const getAnalyzeUploadedResumeUrl = () => {
+
+
+
+
+  return `/api/students/resume/upload`
+}
+
+/**
+ * @summary Analyze an uploaded PDF resume against ATS requirements
+ */
+export const analyzeUploadedResume = async (resumeUploadBody: ResumeUploadBody, options?: RequestInit): Promise<ResumeUploadAnalysis> => {
+    const formData = new FormData();
+formData.append(`file`, resumeUploadBody.file);
+if(resumeUploadBody.companyId !== undefined) {
+ formData.append(`companyId`, resumeUploadBody.companyId.toString())
+ }
+
+  return customFetch<ResumeUploadAnalysis>(getAnalyzeUploadedResumeUrl(),
+  {
+    ...options,
+    method: 'POST'
+    ,
+    body: formData
+  }
+);}
+
+
+
+
+
+export const getAnalyzeUploadedResumeMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyzeUploadedResume>>, TError,{data: BodyType<ResumeUploadBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof analyzeUploadedResume>>, TError,{data: BodyType<ResumeUploadBody>}, TContext> => {
+
+const mutationKey = ['analyzeUploadedResume'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof analyzeUploadedResume>>, {data: BodyType<ResumeUploadBody>}> = (props) => {
+          const {data} = props ?? {};
+
+          return  analyzeUploadedResume(data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type AnalyzeUploadedResumeMutationResult = NonNullable<Awaited<ReturnType<typeof analyzeUploadedResume>>>
+    export type AnalyzeUploadedResumeMutationBody = BodyType<ResumeUploadBody>
+    export type AnalyzeUploadedResumeMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Analyze an uploaded PDF resume against ATS requirements
+ */
+export const useAnalyzeUploadedResume = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyzeUploadedResume>>, TError,{data: BodyType<ResumeUploadBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof analyzeUploadedResume>>,
+        TError,
+        {data: BodyType<ResumeUploadBody>},
+        TContext
+      > => {
+      return useMutation(getAnalyzeUploadedResumeMutationOptions(options));
     }
 
 export const getListCompaniesUrl = () => {

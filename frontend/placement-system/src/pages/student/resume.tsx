@@ -39,6 +39,7 @@ export default function StudentResumePage() {
   const { toast } = useToast();
 
   const [generatedResume, setGeneratedResume] = useState<GeneratedResume | null>(null);
+  const [editableResumeText, setEditableResumeText] = useState('');
   const [targetCompanyId, setTargetCompanyId] = useState<string>('');
   const [uploadAnalysis, setUploadAnalysis] = useState<UploadAnalysis | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -61,6 +62,7 @@ export default function StudentResumePage() {
     buildResume.mutate(undefined, {
       onSuccess: (data) => {
         setGeneratedResume(data);
+        setEditableResumeText(data.formattedText);
         toast({ title: 'Resume Generated', description: 'Your ATS-friendly resume is ready below.' });
       },
       onError: () => {
@@ -71,7 +73,7 @@ export default function StudentResumePage() {
 
   const handleDownloadText = () => {
     if (!generatedResume) return;
-    const blob = new Blob([generatedResume.formattedText], { type: 'text/plain' });
+    const blob = new Blob([editableResumeText], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -247,6 +249,9 @@ export default function StudentResumePage() {
               <Badge variant="secondary">
                 Generated from your profile data
               </Badge>
+              <p className="text-xs text-muted-foreground">
+                Profile entries are student-provided unless a coding profile is explicitly marked ownership verified. Public statistics show their source and verification status.
+              </p>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" variant="outline" onClick={handleDownloadText} data-testid="button-download-txt">
                   <Download className="mr-2 h-4 w-4" /> Download .txt
@@ -268,7 +273,12 @@ export default function StudentResumePage() {
               )}
 
               <div id="resume-print-area" className="rounded-md border bg-background p-8 font-mono text-sm whitespace-pre-wrap leading-relaxed">
-                {generatedResume.formattedText}
+                <textarea
+                  value={editableResumeText}
+                  onChange={(event) => setEditableResumeText(event.target.value)}
+                  aria-label="Review and edit generated resume"
+                  className="min-h-[420px] w-full resize-y border-0 bg-transparent font-mono text-sm leading-relaxed outline-none"
+                />
               </div>
             </div>
           )}

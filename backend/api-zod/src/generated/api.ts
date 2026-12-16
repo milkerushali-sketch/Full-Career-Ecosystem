@@ -132,7 +132,8 @@ export const GetMyProfileResponse = zod.object({
   "bio": zod.string().nullish(),
   "linkedinUrl": zod.string().nullish(),
   "resumeUrl": zod.string().nullish(),
-  "photoUrl": zod.string().nullish()
+  "photoUrl": zod.string().nullish(),
+  "departmentId": zod.number().nullish()
 })
 
 
@@ -140,6 +141,9 @@ export const GetMyProfileResponse = zod.object({
  * @summary Update my student profile
  */
 export const UpdateMyProfileBody = zod.object({
+  "rollNo": zod.string().optional(),
+  "batch": zod.string().optional(),
+  "departmentId": zod.number().nullish(),
   "phone": zod.string().optional(),
   "address": zod.string().optional(),
   "bio": zod.string().optional(),
@@ -162,7 +166,8 @@ export const UpdateMyProfileResponse = zod.object({
   "bio": zod.string().nullish(),
   "linkedinUrl": zod.string().nullish(),
   "resumeUrl": zod.string().nullish(),
-  "photoUrl": zod.string().nullish()
+  "photoUrl": zod.string().nullish(),
+  "departmentId": zod.number().nullish()
 })
 
 
@@ -228,7 +233,8 @@ export const GetStudentDashboardResponse = zod.object({
   "bio": zod.string().nullish(),
   "linkedinUrl": zod.string().nullish(),
   "resumeUrl": zod.string().nullish(),
-  "photoUrl": zod.string().nullish()
+  "photoUrl": zod.string().nullish(),
+  "departmentId": zod.number().nullish()
 }),
   "readinessScore": zod.number(),
   "skillCount": zod.number(),
@@ -498,11 +504,143 @@ export const GetMyCodingProfilesResponse = zod.object({
   "githubUsername": zod.string().nullish(),
   "githubUrl": zod.string().nullish(),
   "leetcodeUsername": zod.string().nullish(),
+  "leetcodeUrl": zod.string().nullish(),
   "leetcodeSolved": zod.number().nullish(),
   "hackerrankUsername": zod.string().nullish(),
+  "hackerrankUrl": zod.string().nullish(),
   "hackerrankBadges": zod.number().nullish(),
   "codeforcesUsername": zod.string().nullish(),
-  "codeforcesRating": zod.number().nullish()
+  "codeforcesUrl": zod.string().nullish(),
+  "codeforcesRating": zod.number().nullish(),
+  "duolingoUsername": zod.string().nullish(),
+  "duolingoUrl": zod.string().nullish(),
+  "syncData": zod.object({
+  "github": zod.object({
+  "status": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "accountExists": zod.boolean().nullable(),
+  "ownershipVerified": zod.boolean(),
+  "verificationStatus": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "verificationMethod": zod.string(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "dataSource": zod.string(),
+  "lastSyncedAt": zod.coerce.date().nullable(),
+  "lastSyncStatus": zod.enum(['SUCCESS', 'FAILED', 'UNAVAILABLE', 'PENDING']),
+  "stats": zod.object({
+  "rating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "rank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contestCount": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contribution": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "problemsSolved": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "publicRepos": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "followers": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "following": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "recentRepositories": zod.string().nullish()
+}),
+  "error": zod.string().nullish()
+}).optional(),
+  "leetcode": zod.object({
+  "status": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "accountExists": zod.boolean().nullable(),
+  "ownershipVerified": zod.boolean(),
+  "verificationStatus": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "verificationMethod": zod.string(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "dataSource": zod.string(),
+  "lastSyncedAt": zod.coerce.date().nullable(),
+  "lastSyncStatus": zod.enum(['SUCCESS', 'FAILED', 'UNAVAILABLE', 'PENDING']),
+  "stats": zod.object({
+  "rating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "rank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contestCount": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contribution": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "problemsSolved": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "publicRepos": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "followers": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "following": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "recentRepositories": zod.string().nullish()
+}),
+  "error": zod.string().nullish()
+}).optional(),
+  "hackerrank": zod.object({
+  "status": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "accountExists": zod.boolean().nullable(),
+  "ownershipVerified": zod.boolean(),
+  "verificationStatus": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "verificationMethod": zod.string(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "dataSource": zod.string(),
+  "lastSyncedAt": zod.coerce.date().nullable(),
+  "lastSyncStatus": zod.enum(['SUCCESS', 'FAILED', 'UNAVAILABLE', 'PENDING']),
+  "stats": zod.object({
+  "rating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "rank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contestCount": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contribution": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "problemsSolved": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "publicRepos": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "followers": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "following": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "recentRepositories": zod.string().nullish()
+}),
+  "error": zod.string().nullish()
+}).optional(),
+  "codeforces": zod.object({
+  "status": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "accountExists": zod.boolean().nullable(),
+  "ownershipVerified": zod.boolean(),
+  "verificationStatus": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "verificationMethod": zod.string(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "dataSource": zod.string(),
+  "lastSyncedAt": zod.coerce.date().nullable(),
+  "lastSyncStatus": zod.enum(['SUCCESS', 'FAILED', 'UNAVAILABLE', 'PENDING']),
+  "stats": zod.object({
+  "rating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "rank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contestCount": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contribution": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "problemsSolved": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "publicRepos": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "followers": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "following": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "recentRepositories": zod.string().nullish()
+}),
+  "error": zod.string().nullish()
+}).optional(),
+  "duolingo": zod.object({
+  "status": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "accountExists": zod.boolean().nullable(),
+  "ownershipVerified": zod.boolean(),
+  "verificationStatus": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "verificationMethod": zod.string(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "dataSource": zod.string(),
+  "lastSyncedAt": zod.coerce.date().nullable(),
+  "lastSyncStatus": zod.enum(['SUCCESS', 'FAILED', 'UNAVAILABLE', 'PENDING']),
+  "stats": zod.object({
+  "rating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "rank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contestCount": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contribution": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "problemsSolved": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "publicRepos": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "followers": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "following": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "recentRepositories": zod.string().nullish()
+}),
+  "error": zod.string().nullish()
+}).optional()
+}).optional()
 })
 
 
@@ -513,23 +651,235 @@ export const UpdateCodingProfilesBody = zod.object({
   "githubUsername": zod.string().optional(),
   "githubUrl": zod.string().optional(),
   "leetcodeUsername": zod.string().optional(),
+  "leetcodeUrl": zod.string().optional(),
   "leetcodeSolved": zod.number().optional(),
   "hackerrankUsername": zod.string().optional(),
+  "hackerrankUrl": zod.string().optional(),
   "hackerrankBadges": zod.number().optional(),
   "codeforcesUsername": zod.string().optional(),
-  "codeforcesRating": zod.number().optional()
+  "codeforcesUrl": zod.string().optional(),
+  "codeforcesRating": zod.number().optional(),
+  "duolingoUsername": zod.string().optional(),
+  "duolingoUrl": zod.string().optional()
 })
 
 export const UpdateCodingProfilesResponse = zod.object({
   "githubUsername": zod.string().nullish(),
   "githubUrl": zod.string().nullish(),
   "leetcodeUsername": zod.string().nullish(),
+  "leetcodeUrl": zod.string().nullish(),
   "leetcodeSolved": zod.number().nullish(),
   "hackerrankUsername": zod.string().nullish(),
+  "hackerrankUrl": zod.string().nullish(),
   "hackerrankBadges": zod.number().nullish(),
   "codeforcesUsername": zod.string().nullish(),
-  "codeforcesRating": zod.number().nullish()
+  "codeforcesUrl": zod.string().nullish(),
+  "codeforcesRating": zod.number().nullish(),
+  "duolingoUsername": zod.string().nullish(),
+  "duolingoUrl": zod.string().nullish(),
+  "syncData": zod.object({
+  "github": zod.object({
+  "status": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "accountExists": zod.boolean().nullable(),
+  "ownershipVerified": zod.boolean(),
+  "verificationStatus": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "verificationMethod": zod.string(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "dataSource": zod.string(),
+  "lastSyncedAt": zod.coerce.date().nullable(),
+  "lastSyncStatus": zod.enum(['SUCCESS', 'FAILED', 'UNAVAILABLE', 'PENDING']),
+  "stats": zod.object({
+  "rating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "rank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contestCount": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contribution": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "problemsSolved": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "publicRepos": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "followers": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "following": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "recentRepositories": zod.string().nullish()
+}),
+  "error": zod.string().nullish()
+}).optional(),
+  "leetcode": zod.object({
+  "status": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "accountExists": zod.boolean().nullable(),
+  "ownershipVerified": zod.boolean(),
+  "verificationStatus": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "verificationMethod": zod.string(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "dataSource": zod.string(),
+  "lastSyncedAt": zod.coerce.date().nullable(),
+  "lastSyncStatus": zod.enum(['SUCCESS', 'FAILED', 'UNAVAILABLE', 'PENDING']),
+  "stats": zod.object({
+  "rating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "rank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contestCount": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contribution": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "problemsSolved": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "publicRepos": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "followers": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "following": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "recentRepositories": zod.string().nullish()
+}),
+  "error": zod.string().nullish()
+}).optional(),
+  "hackerrank": zod.object({
+  "status": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "accountExists": zod.boolean().nullable(),
+  "ownershipVerified": zod.boolean(),
+  "verificationStatus": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "verificationMethod": zod.string(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "dataSource": zod.string(),
+  "lastSyncedAt": zod.coerce.date().nullable(),
+  "lastSyncStatus": zod.enum(['SUCCESS', 'FAILED', 'UNAVAILABLE', 'PENDING']),
+  "stats": zod.object({
+  "rating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "rank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contestCount": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contribution": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "problemsSolved": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "publicRepos": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "followers": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "following": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "recentRepositories": zod.string().nullish()
+}),
+  "error": zod.string().nullish()
+}).optional(),
+  "codeforces": zod.object({
+  "status": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "accountExists": zod.boolean().nullable(),
+  "ownershipVerified": zod.boolean(),
+  "verificationStatus": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "verificationMethod": zod.string(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "dataSource": zod.string(),
+  "lastSyncedAt": zod.coerce.date().nullable(),
+  "lastSyncStatus": zod.enum(['SUCCESS', 'FAILED', 'UNAVAILABLE', 'PENDING']),
+  "stats": zod.object({
+  "rating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "rank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contestCount": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contribution": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "problemsSolved": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "publicRepos": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "followers": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "following": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "recentRepositories": zod.string().nullish()
+}),
+  "error": zod.string().nullish()
+}).optional(),
+  "duolingo": zod.object({
+  "status": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "accountExists": zod.boolean().nullable(),
+  "ownershipVerified": zod.boolean(),
+  "verificationStatus": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "verificationMethod": zod.string(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "dataSource": zod.string(),
+  "lastSyncedAt": zod.coerce.date().nullable(),
+  "lastSyncStatus": zod.enum(['SUCCESS', 'FAILED', 'UNAVAILABLE', 'PENDING']),
+  "stats": zod.object({
+  "rating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "rank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contestCount": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contribution": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "problemsSolved": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "publicRepos": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "followers": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "following": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "recentRepositories": zod.string().nullish()
+}),
+  "error": zod.string().nullish()
+}).optional()
+}).optional()
 })
+
+
+/**
+ * @summary Refresh supported public or official platform data
+ */
+export const RefreshCodingProfileParams = zod.object({
+  "platform": zod.enum(['github', 'leetcode', 'hackerrank', 'codeforces', 'duolingo'])
+})
+
+export const RefreshCodingProfileResponse = zod.object({
+  "platform": zod.string(),
+  "sync": zod.object({
+  "status": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "accountExists": zod.boolean().nullable(),
+  "ownershipVerified": zod.boolean(),
+  "verificationStatus": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "verificationMethod": zod.string(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "dataSource": zod.string(),
+  "lastSyncedAt": zod.coerce.date().nullable(),
+  "lastSyncStatus": zod.enum(['SUCCESS', 'FAILED', 'UNAVAILABLE', 'PENDING']),
+  "stats": zod.object({
+  "rating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "rank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contestCount": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contribution": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "problemsSolved": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "publicRepos": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "followers": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "following": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "recentRepositories": zod.string().nullish()
+}),
+  "error": zod.string().nullish()
+}),
+  "profile": zod.object({
+  "githubUsername": zod.string().nullish(),
+  "leetcodeUsername": zod.string().nullish(),
+  "hackerrankUsername": zod.string().nullish(),
+  "codeforcesUsername": zod.string().nullish(),
+  "duolingoUsername": zod.string().nullish()
+})
+})
+
+
+/**
+ * @summary Disconnect a linked coding profile
+ */
+export const DisconnectCodingProfileParams = zod.object({
+  "platform": zod.enum(['github', 'leetcode', 'hackerrank', 'codeforces', 'duolingo'])
+})
+
+export const DisconnectCodingProfileResponse = zod.object({
+  "revocationStatus": zod.enum(['REVOKED', 'FAILED', 'NOT_REQUIRED'])
+})
+
+
+/**
+ * @summary Start official GitHub account verification
+ */
+export const StartGitHubCodingProfileOAuthResponse = zod.object({
+  "url": zod.string()
+})
+
+
+/**
+ * @summary Complete GitHub OAuth account verification
+ */
+export const CompleteGitHubCodingProfileOAuthQueryParams = zod.object({
+  "code": zod.coerce.string(),
+  "state": zod.coerce.string()
+})
+
+export const CompleteGitHubCodingProfileOAuthResponse = zod.void()
 
 
 /**
@@ -644,7 +994,31 @@ export const BuildAIResumeResponse = zod.object({
   "certifications": zod.array(zod.string()),
   "codingProfiles": zod.array(zod.string()),
   "atsTips": zod.array(zod.string()),
-  "formattedText": zod.string()
+  "formattedText": zod.string(),
+  "generatedBy": zod.enum(['Gemini', 'Rule-based fallback']).optional()
+})
+
+
+/**
+ * @summary Analyze an uploaded PDF resume against ATS requirements
+ */
+export const AnalyzeUploadedResumeBody = zod.object({
+  "file": zod.instanceof(File),
+  "companyId": zod.number().optional()
+})
+
+export const AnalyzeUploadedResumeResponse = zod.object({
+  "fileName": zod.string(),
+  "atsScore": zod.number(),
+  "formattingScore": zod.number(),
+  "keywordScore": zod.number(),
+  "matchedKeywords": zod.array(zod.string()),
+  "missingKeywords": zod.array(zod.string()),
+  "formattingIssues": zod.array(zod.string()),
+  "recommendations": zod.array(zod.string()),
+  "targetCompanyName": zod.string().nullish(),
+  "extractedWordCount": zod.number(),
+  "analyzedBy": zod.enum(['Gemini', 'Rule-based fallback']).optional()
 })
 
 
@@ -1114,7 +1488,8 @@ export const GetStudentByIdResponse = zod.object({
   "bio": zod.string().nullish(),
   "linkedinUrl": zod.string().nullish(),
   "resumeUrl": zod.string().nullish(),
-  "photoUrl": zod.string().nullish()
+  "photoUrl": zod.string().nullish(),
+  "departmentId": zod.number().nullish()
 }),
   "academics": zod.object({
   "cgpa": zod.number(),
@@ -1167,11 +1542,143 @@ export const GetStudentByIdResponse = zod.object({
   "githubUsername": zod.string().nullish(),
   "githubUrl": zod.string().nullish(),
   "leetcodeUsername": zod.string().nullish(),
+  "leetcodeUrl": zod.string().nullish(),
   "leetcodeSolved": zod.number().nullish(),
   "hackerrankUsername": zod.string().nullish(),
+  "hackerrankUrl": zod.string().nullish(),
   "hackerrankBadges": zod.number().nullish(),
   "codeforcesUsername": zod.string().nullish(),
-  "codeforcesRating": zod.number().nullish()
+  "codeforcesUrl": zod.string().nullish(),
+  "codeforcesRating": zod.number().nullish(),
+  "duolingoUsername": zod.string().nullish(),
+  "duolingoUrl": zod.string().nullish(),
+  "syncData": zod.object({
+  "github": zod.object({
+  "status": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "accountExists": zod.boolean().nullable(),
+  "ownershipVerified": zod.boolean(),
+  "verificationStatus": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "verificationMethod": zod.string(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "dataSource": zod.string(),
+  "lastSyncedAt": zod.coerce.date().nullable(),
+  "lastSyncStatus": zod.enum(['SUCCESS', 'FAILED', 'UNAVAILABLE', 'PENDING']),
+  "stats": zod.object({
+  "rating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "rank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contestCount": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contribution": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "problemsSolved": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "publicRepos": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "followers": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "following": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "recentRepositories": zod.string().nullish()
+}),
+  "error": zod.string().nullish()
+}).optional(),
+  "leetcode": zod.object({
+  "status": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "accountExists": zod.boolean().nullable(),
+  "ownershipVerified": zod.boolean(),
+  "verificationStatus": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "verificationMethod": zod.string(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "dataSource": zod.string(),
+  "lastSyncedAt": zod.coerce.date().nullable(),
+  "lastSyncStatus": zod.enum(['SUCCESS', 'FAILED', 'UNAVAILABLE', 'PENDING']),
+  "stats": zod.object({
+  "rating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "rank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contestCount": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contribution": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "problemsSolved": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "publicRepos": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "followers": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "following": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "recentRepositories": zod.string().nullish()
+}),
+  "error": zod.string().nullish()
+}).optional(),
+  "hackerrank": zod.object({
+  "status": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "accountExists": zod.boolean().nullable(),
+  "ownershipVerified": zod.boolean(),
+  "verificationStatus": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "verificationMethod": zod.string(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "dataSource": zod.string(),
+  "lastSyncedAt": zod.coerce.date().nullable(),
+  "lastSyncStatus": zod.enum(['SUCCESS', 'FAILED', 'UNAVAILABLE', 'PENDING']),
+  "stats": zod.object({
+  "rating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "rank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contestCount": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contribution": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "problemsSolved": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "publicRepos": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "followers": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "following": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "recentRepositories": zod.string().nullish()
+}),
+  "error": zod.string().nullish()
+}).optional(),
+  "codeforces": zod.object({
+  "status": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "accountExists": zod.boolean().nullable(),
+  "ownershipVerified": zod.boolean(),
+  "verificationStatus": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "verificationMethod": zod.string(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "dataSource": zod.string(),
+  "lastSyncedAt": zod.coerce.date().nullable(),
+  "lastSyncStatus": zod.enum(['SUCCESS', 'FAILED', 'UNAVAILABLE', 'PENDING']),
+  "stats": zod.object({
+  "rating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "rank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contestCount": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contribution": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "problemsSolved": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "publicRepos": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "followers": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "following": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "recentRepositories": zod.string().nullish()
+}),
+  "error": zod.string().nullish()
+}).optional(),
+  "duolingo": zod.object({
+  "status": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "accountExists": zod.boolean().nullable(),
+  "ownershipVerified": zod.boolean(),
+  "verificationStatus": zod.enum(['NOT_LINKED', 'PENDING', 'PROFILE_FOUND', 'VERIFIED', 'OWNERSHIP_UNCONFIRMED', 'PROFILE_NOT_FOUND', 'VERIFICATION_FAILED', 'PROVIDER_UNAVAILABLE']),
+  "verificationMethod": zod.string(),
+  "verifiedAt": zod.coerce.date().nullable(),
+  "dataSource": zod.string(),
+  "lastSyncedAt": zod.coerce.date().nullable(),
+  "lastSyncStatus": zod.enum(['SUCCESS', 'FAILED', 'UNAVAILABLE', 'PENDING']),
+  "stats": zod.object({
+  "rating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRating": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "rank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "maxRank": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contestCount": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "contribution": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "problemsSolved": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "publicRepos": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "followers": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "following": zod.union([zod.number(),zod.number(),zod.string()]).nullish(),
+  "recentRepositories": zod.string().nullish()
+}),
+  "error": zod.string().nullish()
+}).optional()
+}).optional()
 }),
   "aiAnalysis": zod.object({
   "readinessScore": zod.number(),

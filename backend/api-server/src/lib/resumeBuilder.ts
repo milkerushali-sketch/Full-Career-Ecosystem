@@ -10,11 +10,29 @@ export interface ResumeCertification { name: string; issuer: string; issueDate?:
 export interface ResumeSemester { semester: number; sgpa: number; year: string; }
 export interface ResumeCodingProfile {
   githubUsername?: string | null;
+  githubUrl?: string | null;
   leetcodeUsername?: string | null;
+  leetcodeUrl?: string | null;
   leetcodeSolved?: number | null;
   hackerrankUsername?: string | null;
+  hackerrankUrl?: string | null;
   codeforcesUsername?: string | null;
+  codeforcesUrl?: string | null;
   codeforcesRating?: number | null;
+  duolingoUsername?: string | null;
+  duolingoUrl?: string | null;
+  syncData?: Record<string, {
+    status: string;
+    accountExists: boolean | null;
+    ownershipVerified: boolean;
+    verificationStatus: string;
+    verificationMethod: string;
+    verifiedAt: string | null;
+    dataSource: string;
+    lastSyncedAt: string | null;
+    lastSyncStatus: string;
+    stats: Record<string, number | string | null>;
+  }> | null;
 }
 
 export interface BuildResumeInput {
@@ -62,7 +80,7 @@ function bulletForProject(p: ResumeProject, idx: number): string {
 function bulletForInternship(i: ResumeInternship): string {
   const period = [i.startDate, i.endDate].filter(Boolean).join(" – ");
   const loc = i.location ? `, ${i.location}` : "";
-  const desc = i.description ? ` ${i.description}` : " Contributed to real-world engineering tasks and cross-team collaboration.";
+  const desc = i.description ? ` ${i.description}` : "";
   return `${i.role} at ${i.company}${loc}${period ? ` (${period})` : ""}.${desc}`;
 }
 
@@ -76,8 +94,8 @@ export function buildResume(input: BuildResumeInput): GeneratedResume {
   const topSkills = skills.slice(0, 5).map(s => s.name);
   const summaryParts: string[] = [];
   summaryParts.push(
-    `${batch ? `${batch} ` : ""}graduate with hands-on experience across ${projects.length || 0} project${projects.length === 1 ? "" : "s"}` +
-    `${internships.length ? ` and ${internships.length} internship${internships.length === 1 ? "" : "s"}` : ""}.`
+    `${batch ? `Student from batch ${batch}` : "Student"} with ${projects.length} documented project${projects.length === 1 ? "" : "s"}` +
+    `${internships.length ? ` and ${internships.length} listed internship${internships.length === 1 ? "" : "s"}` : ""}.`
   );
   if (topSkills.length) summaryParts.push(`Core strengths in ${topSkills.join(", ")}.`);
   if (cgpa != null) summaryParts.push(`Academic record of ${cgpa.toFixed(2)} CGPA${backlogs > 0 ? ` with ${backlogs} active backlog(s)` : ""}.`);
@@ -116,10 +134,22 @@ export function buildResume(input: BuildResumeInput): GeneratedResume {
 
   // ── Coding profiles ───────────────────────────────────────────────────────
   const codingLines: string[] = [];
-  if (codingProfile?.githubUsername) codingLines.push(`GitHub: ${codingProfile.githubUsername}`);
-  if (codingProfile?.leetcodeUsername) codingLines.push(`LeetCode: ${codingProfile.leetcodeUsername}${codingProfile.leetcodeSolved ? ` (${codingProfile.leetcodeSolved} solved)` : ""}`);
-  if (codingProfile?.hackerrankUsername) codingLines.push(`HackerRank: ${codingProfile.hackerrankUsername}`);
-  if (codingProfile?.codeforcesUsername) codingLines.push(`Codeforces: ${codingProfile.codeforcesUsername}${codingProfile.codeforcesRating ? ` (rating ${codingProfile.codeforcesRating})` : ""}`);
+  if (codingProfile?.githubUsername) {
+    const sync = codingProfile.syncData?.github;
+    codingLines.push(`GitHub: ${codingProfile.githubUsername}${sync?.ownershipVerified ? " (Ownership verified)" : sync?.accountExists ? " (Public profile; ownership unconfirmed)" : " (Profile link; not verified)"}`);
+  }
+  if (codingProfile?.leetcodeUsername) {
+    const sync = codingProfile.syncData?.leetcode;
+    const solved = sync?.stats?.problemsSolved;
+    codingLines.push(`LeetCode: ${codingProfile.leetcodeUsername}${solved != null ? ` (${solved} solved, Public Data)` : " (Public profile link; no verified ownership)"}`);
+  }
+  if (codingProfile?.hackerrankUsername) codingLines.push(`HackerRank: ${codingProfile.hackerrankUsername} (Profile link; integration unavailable)`);
+  if (codingProfile?.codeforcesUsername) {
+    const sync = codingProfile.syncData?.codeforces;
+    const rating = sync?.stats?.rating;
+    codingLines.push(`Codeforces: ${codingProfile.codeforcesUsername}${rating != null ? ` (Public rating ${rating})` : " (Public profile link)"}`);
+  }
+  if (codingProfile?.duolingoUsername) codingLines.push(`Duolingo: ${codingProfile.duolingoUsername} (Profile link; supported integration unavailable)`);
 
   // ── ATS tips ──────────────────────────────────────────────────────────────
   const atsTips: string[] = [];
@@ -164,7 +194,7 @@ export function buildResume(input: BuildResumeInput): GeneratedResume {
   return {
     contact: { name, email, phone: phone ?? null, address: address ?? null, linkedinUrl: linkedinUrl ?? null },
     summary,
-    education: { degree: "B.Tech / Undergraduate Program", batch: batch ?? null, cgpa: cgpa ?? null, highlights },
+    education: { degree: "Education", batch: batch ?? null, cgpa: cgpa ?? null, highlights },
     skillsByCategory,
     experience,
     projects: projectSections,

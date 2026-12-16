@@ -7,6 +7,10 @@
  */
 
 export interface StudentProfileUpdate {
+  rollNo?: string;
+  batch?: string;
+  /** @nullable */
+  departmentId?: number | null;
   phone?: string;
   address?: string;
   bio?: string;

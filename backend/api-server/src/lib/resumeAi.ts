@@ -16,93 +16,22 @@ function strings(value: unknown): string[] | null {
   return result.length === value.length ? result : null;
 }
 
-function sections(value: unknown): GeneratedResume["projects"] | null {
-  if (!Array.isArray(value)) return null;
-  const result = value
-    .filter((item): item is { heading: string; bullets: string[] } => (
-      typeof item === "object" &&
-      item !== null &&
-      typeof (item as { heading?: unknown }).heading === "string" &&
-      Array.isArray((item as { bullets?: unknown }).bullets) &&
-      strings((item as { bullets: unknown }).bullets) !== null
-    ))
-    .map((item) => ({
-      heading: item.heading.trim(),
-      bullets: strings(item.bullets) ?? [],
-    }));
-  return result.length === value.length ? result : null;
-}
-
-function skillGroups(value: unknown): GeneratedResume["skillsByCategory"] | null {
-  if (!Array.isArray(value)) return null;
-  const result = value
-    .filter((item): item is { category: string; skills: string[] } => (
-      typeof item === "object" &&
-      item !== null &&
-      typeof (item as { category?: unknown }).category === "string" &&
-      strings((item as { skills?: unknown }).skills) !== null
-    ))
-    .map((item) => ({
-      category: item.category.trim(),
-      skills: strings(item.skills) ?? [],
-    }));
-  return result.length === value.length ? result : null;
-}
-
 function applyResumeResponse(base: GeneratedResume, value: Partial<GeneratedResume>): GeneratedResume {
-  const education = value.education && typeof value.education === "object"
-    ? {
-      ...base.education,
-      ...(typeof value.education.degree === "string" ? { degree: value.education.degree } : {}),
-      ...(typeof value.education.batch === "string" || value.education.batch === null ? { batch: value.education.batch } : {}),
-      ...(typeof value.education.cgpa === "number" || value.education.cgpa === null ? { cgpa: value.education.cgpa } : {}),
-      ...(strings(value.education.highlights) ? { highlights: strings(value.education.highlights)! } : {}),
-    }
-    : base.education;
-
   return {
     ...base,
-    ...(typeof value.summary === "string" ? { summary: value.summary.trim() } : {}),
-    education,
-    ...(skillGroups(value.skillsByCategory) ? { skillsByCategory: skillGroups(value.skillsByCategory)! } : {}),
-    ...(sections(value.experience) ? { experience: sections(value.experience)! } : {}),
-    ...(sections(value.projects) ? { projects: sections(value.projects)! } : {}),
-    ...(strings(value.certifications) ? { certifications: strings(value.certifications)! } : {}),
-    ...(strings(value.codingProfiles) ? { codingProfiles: strings(value.codingProfiles)! } : {}),
     ...(strings(value.atsTips) ? { atsTips: strings(value.atsTips)! } : {}),
-    ...(typeof value.formattedText === "string" && value.formattedText.trim().length > 0
-      ? { formattedText: value.formattedText.trim() }
-      : {}),
     generatedBy: "Gemini",
   };
 }
 
 export async function buildResumeWithGemini(input: BuildResumeInput): Promise<GeneratedResume> {
   const base = buildResume(input);
-  const prompt = `You are an expert resume writer and ATS optimization specialist.
-Create an honest, concise, single-column resume for the student below.
-Use ONLY facts present in the profile or the deterministic draft. Never invent employers,
-dates, metrics, degrees, technologies, URLs, or achievements. You may rewrite wording
-with strong action verbs and improve section ordering. Keep it suitable for a fresher.
-
-Return ONLY valid JSON with exactly these keys:
-{
-  "summary": "string",
-  "education": {"degree": "string", "batch": "string|null", "cgpa": "number|null", "highlights": ["string"]},
-  "skillsByCategory": [{"category": "string", "skills": ["string"]}],
-  "experience": [{"heading": "string", "bullets": ["string"]}],
-  "projects": [{"heading": "string", "bullets": ["string"]}],
-  "certifications": ["string"],
-  "codingProfiles": ["string"],
-  "atsTips": ["string"],
-  "formattedText": "plain text resume with section headings"
-}
+  const prompt = `You are an ATS resume reviewer. Suggest concise improvements based only on the student's actual profile data below.
+Do not write or alter resume content. Do not claim experience, results, grades, skills, certifications, or achievements that are not present.
+Return ONLY valid JSON with exactly one key: {"atsTips":["string"]}.
 
 Student profile:
-${JSON.stringify(input)}
-
-Deterministic draft to improve:
-${JSON.stringify(base)}`;
+${JSON.stringify(input)}`;
 
   const generated = await generateGeminiJson<Partial<GeneratedResume>>(prompt);
   return generated ? applyResumeResponse(base, generated) : { ...base, generatedBy: "Rule-based fallback" };

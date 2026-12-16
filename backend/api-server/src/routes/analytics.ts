@@ -190,6 +190,20 @@ router.get("/officer/students/:id", requireAuth, requireRole("officer", "admin")
 
   if (!user) { res.status(404).json({ error: "Student not found" }); return; }
 
+  const codingSync = coding?.syncData as {
+    leetcode?: { lastSyncStatus?: string; accountExists?: boolean | null; stats?: Record<string, unknown> };
+    hackerrank?: { lastSyncStatus?: string; accountExists?: boolean | null; stats?: Record<string, unknown> };
+    codeforces?: { lastSyncStatus?: string; accountExists?: boolean | null; stats?: Record<string, unknown> };
+  } | null;
+  const syncedStat = (platform: "leetcode" | "hackerrank" | "codeforces", key: string): number | null => {
+    const sync = codingSync?.[platform];
+    const value = sync?.stats?.[key];
+    return sync?.lastSyncStatus === "SUCCESS" && sync.accountExists === true &&
+      typeof value === "number" && Number.isFinite(value)
+      ? value
+      : null;
+  };
+
   res.json({
     profile: {
       id: profile?.id ?? 0, userId: id, name: user.name, email: user.email,
@@ -208,7 +222,22 @@ router.get("/officer/students/:id", requireAuth, requireRole("officer", "admin")
     projects: projects.map(p => ({ ...p, techStack: p.techStack ?? [] })),
     internships: internships.map(i => ({ ...i, stipend: i.stipend ? parseFloat(i.stipend) : null })),
     certifications: certs,
-    codingProfiles: coding ?? {},
+    codingProfiles: coding ? {
+      githubUsername: coding.githubUsername,
+      githubUrl: coding.githubUrl,
+      leetcodeUsername: coding.leetcodeUsername,
+      leetcodeUrl: coding.leetcodeUrl,
+      leetcodeSolved: syncedStat("leetcode", "problemsSolved"),
+      hackerrankUsername: coding.hackerrankUsername,
+      hackerrankUrl: coding.hackerrankUrl,
+      hackerrankBadges: syncedStat("hackerrank", "badges"),
+      codeforcesUsername: coding.codeforcesUsername,
+      codeforcesUrl: coding.codeforcesUrl,
+      codeforcesRating: syncedStat("codeforces", "rating"),
+      duolingoUsername: coding.duolingoUsername,
+      duolingoUrl: coding.duolingoUrl,
+      syncData: coding.syncData,
+    } : {},
     aiAnalysis: analysis ? {
       readinessScore: parseFloat(analysis.readinessScore),
       resumeScore: parseFloat(analysis.resumeScore),
