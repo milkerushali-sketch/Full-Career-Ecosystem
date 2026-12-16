@@ -10,6 +10,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogScrollArea } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
+import { toastRequestError } from '@/lib/errors';
 import { Plus, Building2, Search, Edit, Globe, Users, Briefcase } from 'lucide-react';
 
 export default function OfficerCompaniesPage() {
@@ -92,7 +93,7 @@ export default function OfficerCompaniesPage() {
           queryClient.invalidateQueries({ queryKey: getListCompaniesQueryKey() });
           setIsDialogOpen(false);
         },
-        onError: () => toast({ title: 'Error', description: 'Update failed', variant: 'destructive' })
+        onError: (error) => toastRequestError(error, 'Could not update company', 'The company was not updated.')
       });
     } else {
       createCompany.mutate({ data: payload }, {
@@ -101,7 +102,7 @@ export default function OfficerCompaniesPage() {
           queryClient.invalidateQueries({ queryKey: getListCompaniesQueryKey() });
           setIsDialogOpen(false);
         },
-        onError: () => toast({ title: 'Error', description: 'Creation failed', variant: 'destructive' })
+        onError: (error) => toastRequestError(error, 'Could not create company', 'The company was not created.')
       });
     }
   };

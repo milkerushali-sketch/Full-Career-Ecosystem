@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
+import { toastRequestError } from '@/lib/errors';
 import { Plus, Loader2, FileText, ExternalLink, Calendar, Trash2, Award } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 
@@ -40,7 +41,7 @@ export default function StudentCertificationsPage() {
         setIsDialogOpen(false);
         setFormData({ name: '', issuer: '', issueDate: '', expiryDate: '', credentialId: '', credentialUrl: '' });
       },
-      onError: () => toast({ title: 'Error', description: 'Failed to add certification', variant: 'destructive' })
+      onError: (error) => toastRequestError(error, 'Could not add certification', 'The certification was not added.')
     });
   };
 
@@ -51,7 +52,7 @@ export default function StudentCertificationsPage() {
           toast({ title: 'Success', description: 'Certification deleted' });
           queryClient.invalidateQueries({ queryKey: getListMyCertificationsQueryKey() });
         },
-        onError: () => toast({ title: 'Error', description: 'Failed to delete certification', variant: 'destructive' })
+        onError: (error) => toastRequestError(error, 'Could not delete certification', 'The certification was not deleted.')
       });
     }
   };

@@ -8,6 +8,7 @@ import {
 } from "@workspace/db";
 import { eq, and, sql } from "drizzle-orm";
 import { requireAuth, requireRole } from "../lib/auth";
+import { sendApiError } from "../lib/httpErrors";
 
 const router = Router();
 
@@ -188,7 +189,7 @@ router.get("/officer/students/:id", requireAuth, requireRole("officer", "admin")
     db.select().from(semesterRecordsTable).where(eq(semesterRecordsTable.userId, id)).orderBy(semesterRecordsTable.semester),
   ]);
 
-  if (!user) { res.status(404).json({ error: "Student not found" }); return; }
+  if (!user) { sendApiError(req, res, 404, "RESOURCE_NOT_FOUND", "The requested student record could not be found."); return; }
 
   const codingSync = coding?.syncData as {
     leetcode?: { lastSyncStatus?: string; accountExists?: boolean | null; stats?: Record<string, unknown> };

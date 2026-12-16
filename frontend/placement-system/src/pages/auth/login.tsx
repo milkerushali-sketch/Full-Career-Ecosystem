@@ -16,6 +16,7 @@ import {
 import { GraduationCap, LayoutDashboard, Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
+import { toastRequestError } from "@/lib/errors";
 
 export default function Login() {
   const [, setLocation] = useLocation();
@@ -44,14 +45,7 @@ export default function Login() {
           toast({ title: "Success", description: "Logged in successfully" });
           setLocation(`/${data.user.role}/dashboard`);
         },
-        onError: (err: any) => {
-          toast({
-            title: "Error",
-            description:
-              err.response?.data?.message || err.message || "Failed to login",
-            variant: "destructive",
-          });
-        },
+        onError: (error) => toastRequestError(error, "Sign in failed", "Check your details and try again."),
       },
     );
   };

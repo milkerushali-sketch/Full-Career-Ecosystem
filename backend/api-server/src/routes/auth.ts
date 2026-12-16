@@ -5,6 +5,7 @@ import { usersTable, studentProfilesTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { signToken, requireAuth } from "../lib/auth";
 import { logger } from "../lib/logger";
+import { sendApiError } from "../lib/httpErrors";
 
 const router = Router();
 
@@ -12,23 +13,23 @@ const router = Router();
 router.post("/auth/login", async (req, res): Promise<void> => {
   const { email, password } = req.body;
   if (!email || !password) {
-    res.status(400).json({ error: "Email and password are required" });
+    sendApiError(req, res, 400, "INVALID_REQUEST", "Email and password are required.");
     return;
   }
 
   const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email.toLowerCase().trim()));
   if (!user) {
-    res.status(401).json({ error: "Invalid email or password" });
+    sendApiError(req, res, 401, "INVALID_CREDENTIALS", "Email or password is incorrect.");
     return;
   }
   if (!user.isActive) {
-    res.status(401).json({ error: "Account is inactive" });
+    sendApiError(req, res, 401, "ACCOUNT_INACTIVE", "This account is inactive. Contact your administrator for help.");
     return;
   }
 
   const valid = await bcrypt.compare(password, user.passwordHash);
   if (!valid) {
-    res.status(401).json({ error: "Invalid email or password" });
+    sendApiError(req, res, 401, "INVALID_CREDENTIALS", "Email or password is incorrect.");
     return;
   }
 
@@ -43,13 +44,13 @@ router.post("/auth/register", async (req, res): Promise<void> => {
   const { name, email, password, departmentId, rollNo, batch } = req.body;
   const role = "student"; // force to student — only admins can create officer/admin accounts
   if (!name || !email || !password) {
-    res.status(400).json({ error: "Name, email and password are required" });
+    sendApiError(req, res, 400, "INVALID_REQUEST", "Name, email and password are required.");
     return;
   }
 
   const [existing] = await db.select().from(usersTable).where(eq(usersTable.email, email.toLowerCase().trim()));
   if (existing) {
-    res.status(400).json({ error: "Email already registered" });
+    sendApiError(req, res, 409, "EMAIL_ALREADY_REGISTERED", "An account with this email already exists.");
     return;
   }
 
@@ -82,7 +83,7 @@ router.post("/auth/register", async (req, res): Promise<void> => {
 router.get("/auth/me", requireAuth, async (req, res): Promise<void> => {
   const [user] = await db.select().from(usersTable).where(eq(usersTable.id, req.user!.userId));
   if (!user) {
-    res.status(404).json({ error: "User not found" });
+    sendApiError(req, res, 404, "RESOURCE_NOT_FOUND", "Your account could not be found.");
     return;
   }
   const { passwordHash: _ph, ...safeUser } = user;
@@ -95,14 +96,14 @@ router.put("/auth/account", requireAuth, async (req, res): Promise<void> => {
   const uid = req.user!.userId;
   const { name, email } = req.body;
   if (!name || !email) {
-    res.status(400).json({ error: "Name and email are required" });
+    sendApiError(req, res, 400, "INVALID_REQUEST", "Name and email are required.");
     return;
   }
   const normalizedEmail = String(email).toLowerCase().trim();
 
   const [conflict] = await db.select().from(usersTable).where(eq(usersTable.email, normalizedEmail));
   if (conflict && conflict.id !== uid) {
-    res.status(400).json({ error: "Email is already in use by another account" });
+    sendApiError(req, res, 409, "EMAIL_ALREADY_REGISTERED", "An account with this email already exists.");
     return;
   }
 
@@ -121,23 +122,23 @@ router.put("/auth/password", requireAuth, async (req, res): Promise<void> => {
   const uid = req.user!.userId;
   const { currentPassword, newPassword } = req.body;
   if (!currentPassword || !newPassword) {
-    res.status(400).json({ error: "Current and new password are required" });
+    sendApiError(req, res, 400, "INVALID_REQUEST", "Current and new password are required.");
     return;
   }
   if (String(newPassword).length < 6) {
-    res.status(400).json({ error: "New password must be at least 6 characters" });
+    sendApiError(req, res, 422, "VALIDATION_FAILED", "The new password must be at least 6 characters.");
     return;
   }
 
   const [user] = await db.select().from(usersTable).where(eq(usersTable.id, uid));
   if (!user) {
-    res.status(404).json({ error: "User not found" });
+    sendApiError(req, res, 404, "RESOURCE_NOT_FOUND", "Your account could not be found.");
     return;
   }
 
   const valid = await bcrypt.compare(currentPassword, user.passwordHash);
   if (!valid) {
-    res.status(401).json({ error: "Current password is incorrect" });
+    sendApiError(req, res, 401, "CURRENT_PASSWORD_INVALID", "Current password is incorrect.");
     return;
   }
 

@@ -24,6 +24,8 @@ import type {
   AcademicSummary,
   AcademicsUpdate,
   AdminDashboard,
+  ApiErrorBody,
+  ApiErrorResponseResponse,
   AuthResponse,
   Certification,
   CertificationInput,
@@ -137,7 +139,7 @@ export const getHealthCheckQueryKey = () => {
     }
 
 
-export const getHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getHealthCheckQueryOptions = <TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -156,14 +158,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type HealthCheckQueryResult = NonNullable<Awaited<ReturnType<typeof healthCheck>>>
-export type HealthCheckQueryError = ErrorType<unknown>
+export type HealthCheckQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary Health check
  */
 
-export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<unknown>>(
+export function useHealthCheck<TData = Awaited<ReturnType<typeof healthCheck>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof healthCheck>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -207,7 +209,7 @@ export const loginUser = async (loginCredentials: LoginCredentials, options?: Re
 
 
 
-export const getLoginUserMutationOptions = <TError = ErrorType<void>,
+export const getLoginUserMutationOptions = <TError = ErrorType<ApiErrorBody | ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginUser>>, TError,{data: BodyType<LoginCredentials>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof loginUser>>, TError,{data: BodyType<LoginCredentials>}, TContext> => {
 
@@ -236,12 +238,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type LoginUserMutationResult = NonNullable<Awaited<ReturnType<typeof loginUser>>>
     export type LoginUserMutationBody = BodyType<LoginCredentials>
-    export type LoginUserMutationError = ErrorType<void>
+    export type LoginUserMutationError = ErrorType<ApiErrorBody | ApiErrorResponseResponse>
 
     /**
  * @summary Login
  */
-export const useLoginUser = <TError = ErrorType<void>,
+export const useLoginUser = <TError = ErrorType<ApiErrorBody | ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof loginUser>>, TError,{data: BodyType<LoginCredentials>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof loginUser>>,
@@ -278,7 +280,7 @@ export const registerUser = async (registerInput: RegisterInput, options?: Reque
 
 
 
-export const getRegisterUserMutationOptions = <TError = ErrorType<unknown>,
+export const getRegisterUserMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerUser>>, TError,{data: BodyType<RegisterInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof registerUser>>, TError,{data: BodyType<RegisterInput>}, TContext> => {
 
@@ -307,12 +309,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type RegisterUserMutationResult = NonNullable<Awaited<ReturnType<typeof registerUser>>>
     export type RegisterUserMutationBody = BodyType<RegisterInput>
-    export type RegisterUserMutationError = ErrorType<unknown>
+    export type RegisterUserMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Register new user
  */
-export const useRegisterUser = <TError = ErrorType<unknown>,
+export const useRegisterUser = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof registerUser>>, TError,{data: BodyType<RegisterInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof registerUser>>,
@@ -356,7 +358,7 @@ export const getGetMeQueryKey = () => {
     }
 
 
-export const getGetMeQueryOptions = <TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetMeQueryOptions = <TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -375,14 +377,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetMeQueryResult = NonNullable<Awaited<ReturnType<typeof getMe>>>
-export type GetMeQueryError = ErrorType<unknown>
+export type GetMeQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary Get current user
  */
 
-export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<unknown>>(
+export function useGetMe<TData = Awaited<ReturnType<typeof getMe>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMe>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -426,7 +428,7 @@ export const updateMyAccount = async (updateAccountBody: UpdateAccountBody, opti
 
 
 
-export const getUpdateMyAccountMutationOptions = <TError = ErrorType<unknown>,
+export const getUpdateMyAccountMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyAccount>>, TError,{data: BodyType<UpdateAccountBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateMyAccount>>, TError,{data: BodyType<UpdateAccountBody>}, TContext> => {
 
@@ -455,12 +457,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UpdateMyAccountMutationResult = NonNullable<Awaited<ReturnType<typeof updateMyAccount>>>
     export type UpdateMyAccountMutationBody = BodyType<UpdateAccountBody>
-    export type UpdateMyAccountMutationError = ErrorType<unknown>
+    export type UpdateMyAccountMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Update account name/email
  */
-export const useUpdateMyAccount = <TError = ErrorType<unknown>,
+export const useUpdateMyAccount = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyAccount>>, TError,{data: BodyType<UpdateAccountBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof updateMyAccount>>,
@@ -497,7 +499,7 @@ export const changeMyPassword = async (changePasswordBody: ChangePasswordBody, o
 
 
 
-export const getChangeMyPasswordMutationOptions = <TError = ErrorType<unknown>,
+export const getChangeMyPasswordMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeMyPassword>>, TError,{data: BodyType<ChangePasswordBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof changeMyPassword>>, TError,{data: BodyType<ChangePasswordBody>}, TContext> => {
 
@@ -526,12 +528,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type ChangeMyPasswordMutationResult = NonNullable<Awaited<ReturnType<typeof changeMyPassword>>>
     export type ChangeMyPasswordMutationBody = BodyType<ChangePasswordBody>
-    export type ChangeMyPasswordMutationError = ErrorType<unknown>
+    export type ChangeMyPasswordMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Change account password
  */
-export const useChangeMyPassword = <TError = ErrorType<unknown>,
+export const useChangeMyPassword = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof changeMyPassword>>, TError,{data: BodyType<ChangePasswordBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof changeMyPassword>>,
@@ -575,7 +577,7 @@ export const getGetMyProfileQueryKey = () => {
     }
 
 
-export const getGetMyProfileQueryOptions = <TData = Awaited<ReturnType<typeof getMyProfile>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyProfile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetMyProfileQueryOptions = <TData = Awaited<ReturnType<typeof getMyProfile>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyProfile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -594,14 +596,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetMyProfileQueryResult = NonNullable<Awaited<ReturnType<typeof getMyProfile>>>
-export type GetMyProfileQueryError = ErrorType<unknown>
+export type GetMyProfileQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary Get my student profile
  */
 
-export function useGetMyProfile<TData = Awaited<ReturnType<typeof getMyProfile>>, TError = ErrorType<unknown>>(
+export function useGetMyProfile<TData = Awaited<ReturnType<typeof getMyProfile>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyProfile>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -645,7 +647,7 @@ export const updateMyProfile = async (studentProfileUpdate: StudentProfileUpdate
 
 
 
-export const getUpdateMyProfileMutationOptions = <TError = ErrorType<unknown>,
+export const getUpdateMyProfileMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyProfile>>, TError,{data: BodyType<StudentProfileUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateMyProfile>>, TError,{data: BodyType<StudentProfileUpdate>}, TContext> => {
 
@@ -674,12 +676,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UpdateMyProfileMutationResult = NonNullable<Awaited<ReturnType<typeof updateMyProfile>>>
     export type UpdateMyProfileMutationBody = BodyType<StudentProfileUpdate>
-    export type UpdateMyProfileMutationError = ErrorType<unknown>
+    export type UpdateMyProfileMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Update my student profile
  */
-export const useUpdateMyProfile = <TError = ErrorType<unknown>,
+export const useUpdateMyProfile = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyProfile>>, TError,{data: BodyType<StudentProfileUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof updateMyProfile>>,
@@ -723,7 +725,7 @@ export const getGetMyAcademicsQueryKey = () => {
     }
 
 
-export const getGetMyAcademicsQueryOptions = <TData = Awaited<ReturnType<typeof getMyAcademics>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyAcademics>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetMyAcademicsQueryOptions = <TData = Awaited<ReturnType<typeof getMyAcademics>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyAcademics>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -742,14 +744,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetMyAcademicsQueryResult = NonNullable<Awaited<ReturnType<typeof getMyAcademics>>>
-export type GetMyAcademicsQueryError = ErrorType<unknown>
+export type GetMyAcademicsQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary Get my academic records
  */
 
-export function useGetMyAcademics<TData = Awaited<ReturnType<typeof getMyAcademics>>, TError = ErrorType<unknown>>(
+export function useGetMyAcademics<TData = Awaited<ReturnType<typeof getMyAcademics>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyAcademics>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -793,7 +795,7 @@ export const updateMyAcademics = async (academicsUpdate: AcademicsUpdate, option
 
 
 
-export const getUpdateMyAcademicsMutationOptions = <TError = ErrorType<unknown>,
+export const getUpdateMyAcademicsMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyAcademics>>, TError,{data: BodyType<AcademicsUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateMyAcademics>>, TError,{data: BodyType<AcademicsUpdate>}, TContext> => {
 
@@ -822,12 +824,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UpdateMyAcademicsMutationResult = NonNullable<Awaited<ReturnType<typeof updateMyAcademics>>>
     export type UpdateMyAcademicsMutationBody = BodyType<AcademicsUpdate>
-    export type UpdateMyAcademicsMutationError = ErrorType<unknown>
+    export type UpdateMyAcademicsMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Update my academic records
  */
-export const useUpdateMyAcademics = <TError = ErrorType<unknown>,
+export const useUpdateMyAcademics = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateMyAcademics>>, TError,{data: BodyType<AcademicsUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof updateMyAcademics>>,
@@ -871,7 +873,7 @@ export const getGetStudentDashboardQueryKey = () => {
     }
 
 
-export const getGetStudentDashboardQueryOptions = <TData = Awaited<ReturnType<typeof getStudentDashboard>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStudentDashboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetStudentDashboardQueryOptions = <TData = Awaited<ReturnType<typeof getStudentDashboard>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStudentDashboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -890,14 +892,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetStudentDashboardQueryResult = NonNullable<Awaited<ReturnType<typeof getStudentDashboard>>>
-export type GetStudentDashboardQueryError = ErrorType<unknown>
+export type GetStudentDashboardQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary Get student dashboard summary
  */
 
-export function useGetStudentDashboard<TData = Awaited<ReturnType<typeof getStudentDashboard>>, TError = ErrorType<unknown>>(
+export function useGetStudentDashboard<TData = Awaited<ReturnType<typeof getStudentDashboard>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStudentDashboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -948,7 +950,7 @@ export const getListMySkillsQueryKey = () => {
     }
 
 
-export const getListMySkillsQueryOptions = <TData = Awaited<ReturnType<typeof listMySkills>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMySkills>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListMySkillsQueryOptions = <TData = Awaited<ReturnType<typeof listMySkills>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMySkills>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -967,14 +969,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListMySkillsQueryResult = NonNullable<Awaited<ReturnType<typeof listMySkills>>>
-export type ListMySkillsQueryError = ErrorType<unknown>
+export type ListMySkillsQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary List my skills
  */
 
-export function useListMySkills<TData = Awaited<ReturnType<typeof listMySkills>>, TError = ErrorType<unknown>>(
+export function useListMySkills<TData = Awaited<ReturnType<typeof listMySkills>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMySkills>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -1018,7 +1020,7 @@ export const addSkill = async (skillInput: SkillInput, options?: RequestInit): P
 
 
 
-export const getAddSkillMutationOptions = <TError = ErrorType<unknown>,
+export const getAddSkillMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addSkill>>, TError,{data: BodyType<SkillInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof addSkill>>, TError,{data: BodyType<SkillInput>}, TContext> => {
 
@@ -1047,12 +1049,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type AddSkillMutationResult = NonNullable<Awaited<ReturnType<typeof addSkill>>>
     export type AddSkillMutationBody = BodyType<SkillInput>
-    export type AddSkillMutationError = ErrorType<unknown>
+    export type AddSkillMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Add a skill
  */
-export const useAddSkill = <TError = ErrorType<unknown>,
+export const useAddSkill = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addSkill>>, TError,{data: BodyType<SkillInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof addSkill>>,
@@ -1089,7 +1091,7 @@ export const removeSkill = async (id: number, options?: RequestInit): Promise<vo
 
 
 
-export const getRemoveSkillMutationOptions = <TError = ErrorType<unknown>,
+export const getRemoveSkillMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeSkill>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof removeSkill>>, TError,{id: number}, TContext> => {
 
@@ -1118,12 +1120,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type RemoveSkillMutationResult = NonNullable<Awaited<ReturnType<typeof removeSkill>>>
 
-    export type RemoveSkillMutationError = ErrorType<unknown>
+    export type RemoveSkillMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Remove a skill
  */
-export const useRemoveSkill = <TError = ErrorType<unknown>,
+export const useRemoveSkill = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof removeSkill>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof removeSkill>>,
@@ -1167,7 +1169,7 @@ export const getListMyProjectsQueryKey = () => {
     }
 
 
-export const getListMyProjectsQueryOptions = <TData = Awaited<ReturnType<typeof listMyProjects>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyProjects>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListMyProjectsQueryOptions = <TData = Awaited<ReturnType<typeof listMyProjects>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyProjects>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -1186,14 +1188,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListMyProjectsQueryResult = NonNullable<Awaited<ReturnType<typeof listMyProjects>>>
-export type ListMyProjectsQueryError = ErrorType<unknown>
+export type ListMyProjectsQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary List my projects
  */
 
-export function useListMyProjects<TData = Awaited<ReturnType<typeof listMyProjects>>, TError = ErrorType<unknown>>(
+export function useListMyProjects<TData = Awaited<ReturnType<typeof listMyProjects>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyProjects>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -1237,7 +1239,7 @@ export const addProject = async (projectInput: ProjectInput, options?: RequestIn
 
 
 
-export const getAddProjectMutationOptions = <TError = ErrorType<unknown>,
+export const getAddProjectMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addProject>>, TError,{data: BodyType<ProjectInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof addProject>>, TError,{data: BodyType<ProjectInput>}, TContext> => {
 
@@ -1266,12 +1268,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type AddProjectMutationResult = NonNullable<Awaited<ReturnType<typeof addProject>>>
     export type AddProjectMutationBody = BodyType<ProjectInput>
-    export type AddProjectMutationError = ErrorType<unknown>
+    export type AddProjectMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Add a project
  */
-export const useAddProject = <TError = ErrorType<unknown>,
+export const useAddProject = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addProject>>, TError,{data: BodyType<ProjectInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof addProject>>,
@@ -1309,7 +1311,7 @@ export const updateProject = async (id: number,
 
 
 
-export const getUpdateProjectMutationOptions = <TError = ErrorType<unknown>,
+export const getUpdateProjectMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateProject>>, TError,{id: number;data: BodyType<ProjectUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateProject>>, TError,{id: number;data: BodyType<ProjectUpdate>}, TContext> => {
 
@@ -1338,12 +1340,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UpdateProjectMutationResult = NonNullable<Awaited<ReturnType<typeof updateProject>>>
     export type UpdateProjectMutationBody = BodyType<ProjectUpdate>
-    export type UpdateProjectMutationError = ErrorType<unknown>
+    export type UpdateProjectMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Update a project
  */
-export const useUpdateProject = <TError = ErrorType<unknown>,
+export const useUpdateProject = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateProject>>, TError,{id: number;data: BodyType<ProjectUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof updateProject>>,
@@ -1380,7 +1382,7 @@ export const deleteProject = async (id: number, options?: RequestInit): Promise<
 
 
 
-export const getDeleteProjectMutationOptions = <TError = ErrorType<unknown>,
+export const getDeleteProjectMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteProject>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteProject>>, TError,{id: number}, TContext> => {
 
@@ -1409,12 +1411,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type DeleteProjectMutationResult = NonNullable<Awaited<ReturnType<typeof deleteProject>>>
 
-    export type DeleteProjectMutationError = ErrorType<unknown>
+    export type DeleteProjectMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Delete a project
  */
-export const useDeleteProject = <TError = ErrorType<unknown>,
+export const useDeleteProject = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteProject>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof deleteProject>>,
@@ -1458,7 +1460,7 @@ export const getListMyInternshipsQueryKey = () => {
     }
 
 
-export const getListMyInternshipsQueryOptions = <TData = Awaited<ReturnType<typeof listMyInternships>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyInternships>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListMyInternshipsQueryOptions = <TData = Awaited<ReturnType<typeof listMyInternships>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyInternships>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -1477,14 +1479,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListMyInternshipsQueryResult = NonNullable<Awaited<ReturnType<typeof listMyInternships>>>
-export type ListMyInternshipsQueryError = ErrorType<unknown>
+export type ListMyInternshipsQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary List my internships
  */
 
-export function useListMyInternships<TData = Awaited<ReturnType<typeof listMyInternships>>, TError = ErrorType<unknown>>(
+export function useListMyInternships<TData = Awaited<ReturnType<typeof listMyInternships>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyInternships>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -1528,7 +1530,7 @@ export const addInternship = async (internshipInput: InternshipInput, options?: 
 
 
 
-export const getAddInternshipMutationOptions = <TError = ErrorType<unknown>,
+export const getAddInternshipMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addInternship>>, TError,{data: BodyType<InternshipInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof addInternship>>, TError,{data: BodyType<InternshipInput>}, TContext> => {
 
@@ -1557,12 +1559,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type AddInternshipMutationResult = NonNullable<Awaited<ReturnType<typeof addInternship>>>
     export type AddInternshipMutationBody = BodyType<InternshipInput>
-    export type AddInternshipMutationError = ErrorType<unknown>
+    export type AddInternshipMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Add an internship
  */
-export const useAddInternship = <TError = ErrorType<unknown>,
+export const useAddInternship = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addInternship>>, TError,{data: BodyType<InternshipInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof addInternship>>,
@@ -1600,7 +1602,7 @@ export const updateInternship = async (id: number,
 
 
 
-export const getUpdateInternshipMutationOptions = <TError = ErrorType<unknown>,
+export const getUpdateInternshipMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateInternship>>, TError,{id: number;data: BodyType<InternshipUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateInternship>>, TError,{id: number;data: BodyType<InternshipUpdate>}, TContext> => {
 
@@ -1629,12 +1631,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UpdateInternshipMutationResult = NonNullable<Awaited<ReturnType<typeof updateInternship>>>
     export type UpdateInternshipMutationBody = BodyType<InternshipUpdate>
-    export type UpdateInternshipMutationError = ErrorType<unknown>
+    export type UpdateInternshipMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Update an internship
  */
-export const useUpdateInternship = <TError = ErrorType<unknown>,
+export const useUpdateInternship = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateInternship>>, TError,{id: number;data: BodyType<InternshipUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof updateInternship>>,
@@ -1671,7 +1673,7 @@ export const deleteInternship = async (id: number, options?: RequestInit): Promi
 
 
 
-export const getDeleteInternshipMutationOptions = <TError = ErrorType<unknown>,
+export const getDeleteInternshipMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteInternship>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteInternship>>, TError,{id: number}, TContext> => {
 
@@ -1700,12 +1702,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type DeleteInternshipMutationResult = NonNullable<Awaited<ReturnType<typeof deleteInternship>>>
 
-    export type DeleteInternshipMutationError = ErrorType<unknown>
+    export type DeleteInternshipMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Delete an internship
  */
-export const useDeleteInternship = <TError = ErrorType<unknown>,
+export const useDeleteInternship = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteInternship>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof deleteInternship>>,
@@ -1749,7 +1751,7 @@ export const getListMyCertificationsQueryKey = () => {
     }
 
 
-export const getListMyCertificationsQueryOptions = <TData = Awaited<ReturnType<typeof listMyCertifications>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyCertifications>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListMyCertificationsQueryOptions = <TData = Awaited<ReturnType<typeof listMyCertifications>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyCertifications>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -1768,14 +1770,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListMyCertificationsQueryResult = NonNullable<Awaited<ReturnType<typeof listMyCertifications>>>
-export type ListMyCertificationsQueryError = ErrorType<unknown>
+export type ListMyCertificationsQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary List my certifications
  */
 
-export function useListMyCertifications<TData = Awaited<ReturnType<typeof listMyCertifications>>, TError = ErrorType<unknown>>(
+export function useListMyCertifications<TData = Awaited<ReturnType<typeof listMyCertifications>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listMyCertifications>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -1819,7 +1821,7 @@ export const addCertification = async (certificationInput: CertificationInput, o
 
 
 
-export const getAddCertificationMutationOptions = <TError = ErrorType<unknown>,
+export const getAddCertificationMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addCertification>>, TError,{data: BodyType<CertificationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof addCertification>>, TError,{data: BodyType<CertificationInput>}, TContext> => {
 
@@ -1848,12 +1850,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type AddCertificationMutationResult = NonNullable<Awaited<ReturnType<typeof addCertification>>>
     export type AddCertificationMutationBody = BodyType<CertificationInput>
-    export type AddCertificationMutationError = ErrorType<unknown>
+    export type AddCertificationMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Add a certification
  */
-export const useAddCertification = <TError = ErrorType<unknown>,
+export const useAddCertification = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof addCertification>>, TError,{data: BodyType<CertificationInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof addCertification>>,
@@ -1890,7 +1892,7 @@ export const deleteCertification = async (id: number, options?: RequestInit): Pr
 
 
 
-export const getDeleteCertificationMutationOptions = <TError = ErrorType<unknown>,
+export const getDeleteCertificationMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCertification>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteCertification>>, TError,{id: number}, TContext> => {
 
@@ -1919,12 +1921,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type DeleteCertificationMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCertification>>>
 
-    export type DeleteCertificationMutationError = ErrorType<unknown>
+    export type DeleteCertificationMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Delete a certification
  */
-export const useDeleteCertification = <TError = ErrorType<unknown>,
+export const useDeleteCertification = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCertification>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof deleteCertification>>,
@@ -1968,7 +1970,7 @@ export const getGetMyCodingProfilesQueryKey = () => {
     }
 
 
-export const getGetMyCodingProfilesQueryOptions = <TData = Awaited<ReturnType<typeof getMyCodingProfiles>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyCodingProfiles>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetMyCodingProfilesQueryOptions = <TData = Awaited<ReturnType<typeof getMyCodingProfiles>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyCodingProfiles>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -1987,14 +1989,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetMyCodingProfilesQueryResult = NonNullable<Awaited<ReturnType<typeof getMyCodingProfiles>>>
-export type GetMyCodingProfilesQueryError = ErrorType<unknown>
+export type GetMyCodingProfilesQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary Get my coding profiles
  */
 
-export function useGetMyCodingProfiles<TData = Awaited<ReturnType<typeof getMyCodingProfiles>>, TError = ErrorType<unknown>>(
+export function useGetMyCodingProfiles<TData = Awaited<ReturnType<typeof getMyCodingProfiles>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getMyCodingProfiles>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -2038,7 +2040,7 @@ export const updateCodingProfiles = async (codingProfilesUpdate: CodingProfilesU
 
 
 
-export const getUpdateCodingProfilesMutationOptions = <TError = ErrorType<unknown>,
+export const getUpdateCodingProfilesMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCodingProfiles>>, TError,{data: BodyType<CodingProfilesUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateCodingProfiles>>, TError,{data: BodyType<CodingProfilesUpdate>}, TContext> => {
 
@@ -2067,12 +2069,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UpdateCodingProfilesMutationResult = NonNullable<Awaited<ReturnType<typeof updateCodingProfiles>>>
     export type UpdateCodingProfilesMutationBody = BodyType<CodingProfilesUpdate>
-    export type UpdateCodingProfilesMutationError = ErrorType<unknown>
+    export type UpdateCodingProfilesMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Update coding profiles
  */
-export const useUpdateCodingProfiles = <TError = ErrorType<unknown>,
+export const useUpdateCodingProfiles = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCodingProfiles>>, TError,{data: BodyType<CodingProfilesUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof updateCodingProfiles>>,
@@ -2109,7 +2111,7 @@ export const refreshCodingProfile = async (platform: 'github' | 'leetcode' | 'ha
 
 
 
-export const getRefreshCodingProfileMutationOptions = <TError = ErrorType<unknown>,
+export const getRefreshCodingProfileMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshCodingProfile>>, TError,{platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo'}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof refreshCodingProfile>>, TError,{platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo'}, TContext> => {
 
@@ -2138,12 +2140,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type RefreshCodingProfileMutationResult = NonNullable<Awaited<ReturnType<typeof refreshCodingProfile>>>
 
-    export type RefreshCodingProfileMutationError = ErrorType<unknown>
+    export type RefreshCodingProfileMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Refresh supported public or official platform data
  */
-export const useRefreshCodingProfile = <TError = ErrorType<unknown>,
+export const useRefreshCodingProfile = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof refreshCodingProfile>>, TError,{platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo'}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof refreshCodingProfile>>,
@@ -2180,7 +2182,7 @@ export const disconnectCodingProfile = async (platform: 'github' | 'leetcode' | 
 
 
 
-export const getDisconnectCodingProfileMutationOptions = <TError = ErrorType<unknown>,
+export const getDisconnectCodingProfileMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disconnectCodingProfile>>, TError,{platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo'}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof disconnectCodingProfile>>, TError,{platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo'}, TContext> => {
 
@@ -2209,12 +2211,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type DisconnectCodingProfileMutationResult = NonNullable<Awaited<ReturnType<typeof disconnectCodingProfile>>>
 
-    export type DisconnectCodingProfileMutationError = ErrorType<unknown>
+    export type DisconnectCodingProfileMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Disconnect a linked coding profile
  */
-export const useDisconnectCodingProfile = <TError = ErrorType<unknown>,
+export const useDisconnectCodingProfile = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof disconnectCodingProfile>>, TError,{platform: 'github' | 'leetcode' | 'hackerrank' | 'codeforces' | 'duolingo'}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof disconnectCodingProfile>>,
@@ -2251,7 +2253,7 @@ export const startGitHubCodingProfileOAuth = async ( options?: RequestInit): Pro
 
 
 
-export const getStartGitHubCodingProfileOAuthMutationOptions = <TError = ErrorType<unknown>,
+export const getStartGitHubCodingProfileOAuthMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startGitHubCodingProfileOAuth>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof startGitHubCodingProfileOAuth>>, TError,void, TContext> => {
 
@@ -2280,12 +2282,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type StartGitHubCodingProfileOAuthMutationResult = NonNullable<Awaited<ReturnType<typeof startGitHubCodingProfileOAuth>>>
 
-    export type StartGitHubCodingProfileOAuthMutationError = ErrorType<unknown>
+    export type StartGitHubCodingProfileOAuthMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Start official GitHub account verification
  */
-export const useStartGitHubCodingProfileOAuth = <TError = ErrorType<unknown>,
+export const useStartGitHubCodingProfileOAuth = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof startGitHubCodingProfileOAuth>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof startGitHubCodingProfileOAuth>>,
@@ -2314,9 +2316,9 @@ export const getCompleteGitHubCodingProfileOAuthUrl = (params: CompleteGitHubCod
 /**
  * @summary Complete GitHub OAuth account verification
  */
-export const completeGitHubCodingProfileOAuth = async (params: CompleteGitHubCodingProfileOAuthParams, options?: RequestInit): Promise<unknown> => {
+export const completeGitHubCodingProfileOAuth = async (params: CompleteGitHubCodingProfileOAuthParams, options?: RequestInit): Promise<ApiErrorResponseResponse> => {
 
-  return customFetch<unknown>(getCompleteGitHubCodingProfileOAuthUrl(params),
+  return customFetch<ApiErrorResponseResponse>(getCompleteGitHubCodingProfileOAuthUrl(params),
   {
     ...options,
     method: 'GET'
@@ -2336,7 +2338,7 @@ export const getCompleteGitHubCodingProfileOAuthQueryKey = (params?: CompleteGit
     }
 
 
-export const getCompleteGitHubCodingProfileOAuthQueryOptions = <TData = Awaited<ReturnType<typeof completeGitHubCodingProfileOAuth>>, TError = ErrorType<void>>(params: CompleteGitHubCodingProfileOAuthParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof completeGitHubCodingProfileOAuth>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getCompleteGitHubCodingProfileOAuthQueryOptions = <TData = Awaited<ReturnType<typeof completeGitHubCodingProfileOAuth>>, TError = ErrorType<void | ApiErrorResponseResponse>>(params: CompleteGitHubCodingProfileOAuthParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof completeGitHubCodingProfileOAuth>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -2355,14 +2357,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type CompleteGitHubCodingProfileOAuthQueryResult = NonNullable<Awaited<ReturnType<typeof completeGitHubCodingProfileOAuth>>>
-export type CompleteGitHubCodingProfileOAuthQueryError = ErrorType<void>
+export type CompleteGitHubCodingProfileOAuthQueryError = ErrorType<void | ApiErrorResponseResponse>
 
 
 /**
  * @summary Complete GitHub OAuth account verification
  */
 
-export function useCompleteGitHubCodingProfileOAuth<TData = Awaited<ReturnType<typeof completeGitHubCodingProfileOAuth>>, TError = ErrorType<void>>(
+export function useCompleteGitHubCodingProfileOAuth<TData = Awaited<ReturnType<typeof completeGitHubCodingProfileOAuth>>, TError = ErrorType<void | ApiErrorResponseResponse>>(
  params: CompleteGitHubCodingProfileOAuthParams, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof completeGitHubCodingProfileOAuth>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -2413,7 +2415,7 @@ export const getGetAIAnalysisQueryKey = () => {
     }
 
 
-export const getGetAIAnalysisQueryOptions = <TData = Awaited<ReturnType<typeof getAIAnalysis>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAIAnalysis>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetAIAnalysisQueryOptions = <TData = Awaited<ReturnType<typeof getAIAnalysis>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAIAnalysis>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -2432,14 +2434,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetAIAnalysisQueryResult = NonNullable<Awaited<ReturnType<typeof getAIAnalysis>>>
-export type GetAIAnalysisQueryError = ErrorType<unknown>
+export type GetAIAnalysisQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary Get latest AI analysis for current student
  */
 
-export function useGetAIAnalysis<TData = Awaited<ReturnType<typeof getAIAnalysis>>, TError = ErrorType<unknown>>(
+export function useGetAIAnalysis<TData = Awaited<ReturnType<typeof getAIAnalysis>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAIAnalysis>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -2483,7 +2485,7 @@ export const triggerAIAnalysis = async ( options?: RequestInit): Promise<AIAnaly
 
 
 
-export const getTriggerAIAnalysisMutationOptions = <TError = ErrorType<unknown>,
+export const getTriggerAIAnalysisMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof triggerAIAnalysis>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof triggerAIAnalysis>>, TError,void, TContext> => {
 
@@ -2512,12 +2514,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type TriggerAIAnalysisMutationResult = NonNullable<Awaited<ReturnType<typeof triggerAIAnalysis>>>
 
-    export type TriggerAIAnalysisMutationError = ErrorType<unknown>
+    export type TriggerAIAnalysisMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Trigger fresh AI analysis
  */
-export const useTriggerAIAnalysis = <TError = ErrorType<unknown>,
+export const useTriggerAIAnalysis = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof triggerAIAnalysis>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof triggerAIAnalysis>>,
@@ -2561,7 +2563,7 @@ export const getGetCompanyEligibilityQueryKey = () => {
     }
 
 
-export const getGetCompanyEligibilityQueryOptions = <TData = Awaited<ReturnType<typeof getCompanyEligibility>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCompanyEligibility>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetCompanyEligibilityQueryOptions = <TData = Awaited<ReturnType<typeof getCompanyEligibility>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCompanyEligibility>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -2580,14 +2582,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetCompanyEligibilityQueryResult = NonNullable<Awaited<ReturnType<typeof getCompanyEligibility>>>
-export type GetCompanyEligibilityQueryError = ErrorType<unknown>
+export type GetCompanyEligibilityQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary Get eligible companies for current student
  */
 
-export function useGetCompanyEligibility<TData = Awaited<ReturnType<typeof getCompanyEligibility>>, TError = ErrorType<unknown>>(
+export function useGetCompanyEligibility<TData = Awaited<ReturnType<typeof getCompanyEligibility>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCompanyEligibility>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -2631,7 +2633,7 @@ export const buildAIResume = async ( options?: RequestInit): Promise<GeneratedRe
 
 
 
-export const getBuildAIResumeMutationOptions = <TError = ErrorType<unknown>,
+export const getBuildAIResumeMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof buildAIResume>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof buildAIResume>>, TError,void, TContext> => {
 
@@ -2660,12 +2662,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type BuildAIResumeMutationResult = NonNullable<Awaited<ReturnType<typeof buildAIResume>>>
 
-    export type BuildAIResumeMutationError = ErrorType<unknown>
+    export type BuildAIResumeMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Generate an ATS-friendly resume from the student's profile data
  */
-export const useBuildAIResume = <TError = ErrorType<unknown>,
+export const useBuildAIResume = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof buildAIResume>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof buildAIResume>>,
@@ -2707,7 +2709,7 @@ if(resumeUploadBody.companyId !== undefined) {
 
 
 
-export const getAnalyzeUploadedResumeMutationOptions = <TError = ErrorType<unknown>,
+export const getAnalyzeUploadedResumeMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyzeUploadedResume>>, TError,{data: BodyType<ResumeUploadBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof analyzeUploadedResume>>, TError,{data: BodyType<ResumeUploadBody>}, TContext> => {
 
@@ -2736,12 +2738,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type AnalyzeUploadedResumeMutationResult = NonNullable<Awaited<ReturnType<typeof analyzeUploadedResume>>>
     export type AnalyzeUploadedResumeMutationBody = BodyType<ResumeUploadBody>
-    export type AnalyzeUploadedResumeMutationError = ErrorType<unknown>
+    export type AnalyzeUploadedResumeMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Analyze an uploaded PDF resume against ATS requirements
  */
-export const useAnalyzeUploadedResume = <TError = ErrorType<unknown>,
+export const useAnalyzeUploadedResume = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof analyzeUploadedResume>>, TError,{data: BodyType<ResumeUploadBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof analyzeUploadedResume>>,
@@ -2785,7 +2787,7 @@ export const getListCompaniesQueryKey = () => {
     }
 
 
-export const getListCompaniesQueryOptions = <TData = Awaited<ReturnType<typeof listCompanies>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCompanies>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListCompaniesQueryOptions = <TData = Awaited<ReturnType<typeof listCompanies>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCompanies>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -2804,14 +2806,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListCompaniesQueryResult = NonNullable<Awaited<ReturnType<typeof listCompanies>>>
-export type ListCompaniesQueryError = ErrorType<unknown>
+export type ListCompaniesQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary List all companies
  */
 
-export function useListCompanies<TData = Awaited<ReturnType<typeof listCompanies>>, TError = ErrorType<unknown>>(
+export function useListCompanies<TData = Awaited<ReturnType<typeof listCompanies>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listCompanies>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -2855,7 +2857,7 @@ export const createCompany = async (companyInput: CompanyInput, options?: Reques
 
 
 
-export const getCreateCompanyMutationOptions = <TError = ErrorType<unknown>,
+export const getCreateCompanyMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCompany>>, TError,{data: BodyType<CompanyInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createCompany>>, TError,{data: BodyType<CompanyInput>}, TContext> => {
 
@@ -2884,12 +2886,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateCompanyMutationResult = NonNullable<Awaited<ReturnType<typeof createCompany>>>
     export type CreateCompanyMutationBody = BodyType<CompanyInput>
-    export type CreateCompanyMutationError = ErrorType<unknown>
+    export type CreateCompanyMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Create a company
  */
-export const useCreateCompany = <TError = ErrorType<unknown>,
+export const useCreateCompany = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createCompany>>, TError,{data: BodyType<CompanyInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof createCompany>>,
@@ -2933,7 +2935,7 @@ export const getGetCompanyQueryKey = (id: number,) => {
     }
 
 
-export const getGetCompanyQueryOptions = <TData = Awaited<ReturnType<typeof getCompany>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCompany>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetCompanyQueryOptions = <TData = Awaited<ReturnType<typeof getCompany>>, TError = ErrorType<ApiErrorResponseResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCompany>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -2952,14 +2954,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetCompanyQueryResult = NonNullable<Awaited<ReturnType<typeof getCompany>>>
-export type GetCompanyQueryError = ErrorType<unknown>
+export type GetCompanyQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary Get a company
  */
 
-export function useGetCompany<TData = Awaited<ReturnType<typeof getCompany>>, TError = ErrorType<unknown>>(
+export function useGetCompany<TData = Awaited<ReturnType<typeof getCompany>>, TError = ErrorType<ApiErrorResponseResponse>>(
  id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getCompany>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -3004,7 +3006,7 @@ export const updateCompany = async (id: number,
 
 
 
-export const getUpdateCompanyMutationOptions = <TError = ErrorType<unknown>,
+export const getUpdateCompanyMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCompany>>, TError,{id: number;data: BodyType<CompanyUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateCompany>>, TError,{id: number;data: BodyType<CompanyUpdate>}, TContext> => {
 
@@ -3033,12 +3035,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UpdateCompanyMutationResult = NonNullable<Awaited<ReturnType<typeof updateCompany>>>
     export type UpdateCompanyMutationBody = BodyType<CompanyUpdate>
-    export type UpdateCompanyMutationError = ErrorType<unknown>
+    export type UpdateCompanyMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Update a company
  */
-export const useUpdateCompany = <TError = ErrorType<unknown>,
+export const useUpdateCompany = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateCompany>>, TError,{id: number;data: BodyType<CompanyUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof updateCompany>>,
@@ -3075,7 +3077,7 @@ export const deleteCompany = async (id: number, options?: RequestInit): Promise<
 
 
 
-export const getDeleteCompanyMutationOptions = <TError = ErrorType<unknown>,
+export const getDeleteCompanyMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCompany>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteCompany>>, TError,{id: number}, TContext> => {
 
@@ -3104,12 +3106,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type DeleteCompanyMutationResult = NonNullable<Awaited<ReturnType<typeof deleteCompany>>>
 
-    export type DeleteCompanyMutationError = ErrorType<unknown>
+    export type DeleteCompanyMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Delete a company
  */
-export const useDeleteCompany = <TError = ErrorType<unknown>,
+export const useDeleteCompany = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteCompany>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof deleteCompany>>,
@@ -3153,7 +3155,7 @@ export const getListJobsQueryKey = () => {
     }
 
 
-export const getListJobsQueryOptions = <TData = Awaited<ReturnType<typeof listJobs>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listJobs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListJobsQueryOptions = <TData = Awaited<ReturnType<typeof listJobs>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listJobs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -3172,14 +3174,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListJobsQueryResult = NonNullable<Awaited<ReturnType<typeof listJobs>>>
-export type ListJobsQueryError = ErrorType<unknown>
+export type ListJobsQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary List all job postings
  */
 
-export function useListJobs<TData = Awaited<ReturnType<typeof listJobs>>, TError = ErrorType<unknown>>(
+export function useListJobs<TData = Awaited<ReturnType<typeof listJobs>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listJobs>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -3223,7 +3225,7 @@ export const createJob = async (jobPostingInput: JobPostingInput, options?: Requ
 
 
 
-export const getCreateJobMutationOptions = <TError = ErrorType<unknown>,
+export const getCreateJobMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createJob>>, TError,{data: BodyType<JobPostingInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createJob>>, TError,{data: BodyType<JobPostingInput>}, TContext> => {
 
@@ -3252,12 +3254,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateJobMutationResult = NonNullable<Awaited<ReturnType<typeof createJob>>>
     export type CreateJobMutationBody = BodyType<JobPostingInput>
-    export type CreateJobMutationError = ErrorType<unknown>
+    export type CreateJobMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Create a job posting
  */
-export const useCreateJob = <TError = ErrorType<unknown>,
+export const useCreateJob = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createJob>>, TError,{data: BodyType<JobPostingInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof createJob>>,
@@ -3295,7 +3297,7 @@ export const updateJob = async (id: number,
 
 
 
-export const getUpdateJobMutationOptions = <TError = ErrorType<unknown>,
+export const getUpdateJobMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateJob>>, TError,{id: number;data: BodyType<JobPostingUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateJob>>, TError,{id: number;data: BodyType<JobPostingUpdate>}, TContext> => {
 
@@ -3324,12 +3326,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UpdateJobMutationResult = NonNullable<Awaited<ReturnType<typeof updateJob>>>
     export type UpdateJobMutationBody = BodyType<JobPostingUpdate>
-    export type UpdateJobMutationError = ErrorType<unknown>
+    export type UpdateJobMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Update a job posting
  */
-export const useUpdateJob = <TError = ErrorType<unknown>,
+export const useUpdateJob = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateJob>>, TError,{id: number;data: BodyType<JobPostingUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof updateJob>>,
@@ -3366,7 +3368,7 @@ export const deleteJob = async (id: number, options?: RequestInit): Promise<void
 
 
 
-export const getDeleteJobMutationOptions = <TError = ErrorType<unknown>,
+export const getDeleteJobMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteJob>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof deleteJob>>, TError,{id: number}, TContext> => {
 
@@ -3395,12 +3397,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type DeleteJobMutationResult = NonNullable<Awaited<ReturnType<typeof deleteJob>>>
 
-    export type DeleteJobMutationError = ErrorType<unknown>
+    export type DeleteJobMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Delete a job posting
  */
-export const useDeleteJob = <TError = ErrorType<unknown>,
+export const useDeleteJob = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof deleteJob>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof deleteJob>>,
@@ -3437,7 +3439,7 @@ export const applyToJob = async (id: number, options?: RequestInit): Promise<Job
 
 
 
-export const getApplyToJobMutationOptions = <TError = ErrorType<unknown>,
+export const getApplyToJobMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applyToJob>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof applyToJob>>, TError,{id: number}, TContext> => {
 
@@ -3466,12 +3468,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type ApplyToJobMutationResult = NonNullable<Awaited<ReturnType<typeof applyToJob>>>
 
-    export type ApplyToJobMutationError = ErrorType<unknown>
+    export type ApplyToJobMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Apply to a job
  */
-export const useApplyToJob = <TError = ErrorType<unknown>,
+export const useApplyToJob = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applyToJob>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof applyToJob>>,
@@ -3515,7 +3517,7 @@ export const getListInterviewsQueryKey = () => {
     }
 
 
-export const getListInterviewsQueryOptions = <TData = Awaited<ReturnType<typeof listInterviews>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listInterviews>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListInterviewsQueryOptions = <TData = Awaited<ReturnType<typeof listInterviews>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listInterviews>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -3534,14 +3536,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListInterviewsQueryResult = NonNullable<Awaited<ReturnType<typeof listInterviews>>>
-export type ListInterviewsQueryError = ErrorType<unknown>
+export type ListInterviewsQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary List interviews
  */
 
-export function useListInterviews<TData = Awaited<ReturnType<typeof listInterviews>>, TError = ErrorType<unknown>>(
+export function useListInterviews<TData = Awaited<ReturnType<typeof listInterviews>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listInterviews>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -3585,7 +3587,7 @@ export const scheduleInterview = async (interviewInput: InterviewInput, options?
 
 
 
-export const getScheduleInterviewMutationOptions = <TError = ErrorType<unknown>,
+export const getScheduleInterviewMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof scheduleInterview>>, TError,{data: BodyType<InterviewInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof scheduleInterview>>, TError,{data: BodyType<InterviewInput>}, TContext> => {
 
@@ -3614,12 +3616,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type ScheduleInterviewMutationResult = NonNullable<Awaited<ReturnType<typeof scheduleInterview>>>
     export type ScheduleInterviewMutationBody = BodyType<InterviewInput>
-    export type ScheduleInterviewMutationError = ErrorType<unknown>
+    export type ScheduleInterviewMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Schedule an interview
  */
-export const useScheduleInterview = <TError = ErrorType<unknown>,
+export const useScheduleInterview = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof scheduleInterview>>, TError,{data: BodyType<InterviewInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof scheduleInterview>>,
@@ -3657,7 +3659,7 @@ export const updateInterview = async (id: number,
 
 
 
-export const getUpdateInterviewMutationOptions = <TError = ErrorType<unknown>,
+export const getUpdateInterviewMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateInterview>>, TError,{id: number;data: BodyType<InterviewUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateInterview>>, TError,{id: number;data: BodyType<InterviewUpdate>}, TContext> => {
 
@@ -3686,12 +3688,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UpdateInterviewMutationResult = NonNullable<Awaited<ReturnType<typeof updateInterview>>>
     export type UpdateInterviewMutationBody = BodyType<InterviewUpdate>
-    export type UpdateInterviewMutationError = ErrorType<unknown>
+    export type UpdateInterviewMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Update interview status
  */
-export const useUpdateInterview = <TError = ErrorType<unknown>,
+export const useUpdateInterview = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateInterview>>, TError,{id: number;data: BodyType<InterviewUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof updateInterview>>,
@@ -3735,7 +3737,7 @@ export const getListNotificationsQueryKey = () => {
     }
 
 
-export const getListNotificationsQueryOptions = <TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listNotifications>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListNotificationsQueryOptions = <TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listNotifications>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -3754,14 +3756,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListNotificationsQueryResult = NonNullable<Awaited<ReturnType<typeof listNotifications>>>
-export type ListNotificationsQueryError = ErrorType<unknown>
+export type ListNotificationsQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary List my notifications
  */
 
-export function useListNotifications<TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<unknown>>(
+export function useListNotifications<TData = Awaited<ReturnType<typeof listNotifications>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listNotifications>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -3805,7 +3807,7 @@ export const markNotificationRead = async (id: number, options?: RequestInit): P
 
 
 
-export const getMarkNotificationReadMutationOptions = <TError = ErrorType<unknown>,
+export const getMarkNotificationReadMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markNotificationRead>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof markNotificationRead>>, TError,{id: number}, TContext> => {
 
@@ -3834,12 +3836,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type MarkNotificationReadMutationResult = NonNullable<Awaited<ReturnType<typeof markNotificationRead>>>
 
-    export type MarkNotificationReadMutationError = ErrorType<unknown>
+    export type MarkNotificationReadMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Mark notification as read
  */
-export const useMarkNotificationRead = <TError = ErrorType<unknown>,
+export const useMarkNotificationRead = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markNotificationRead>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof markNotificationRead>>,
@@ -3876,7 +3878,7 @@ export const markAllNotificationsRead = async ( options?: RequestInit): Promise<
 
 
 
-export const getMarkAllNotificationsReadMutationOptions = <TError = ErrorType<unknown>,
+export const getMarkAllNotificationsReadMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markAllNotificationsRead>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof markAllNotificationsRead>>, TError,void, TContext> => {
 
@@ -3905,12 +3907,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type MarkAllNotificationsReadMutationResult = NonNullable<Awaited<ReturnType<typeof markAllNotificationsRead>>>
 
-    export type MarkAllNotificationsReadMutationError = ErrorType<unknown>
+    export type MarkAllNotificationsReadMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Mark all notifications as read
  */
-export const useMarkAllNotificationsRead = <TError = ErrorType<unknown>,
+export const useMarkAllNotificationsRead = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof markAllNotificationsRead>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof markAllNotificationsRead>>,
@@ -3954,7 +3956,7 @@ export const getGetOfficerDashboardQueryKey = () => {
     }
 
 
-export const getGetOfficerDashboardQueryOptions = <TData = Awaited<ReturnType<typeof getOfficerDashboard>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOfficerDashboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetOfficerDashboardQueryOptions = <TData = Awaited<ReturnType<typeof getOfficerDashboard>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOfficerDashboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -3973,14 +3975,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetOfficerDashboardQueryResult = NonNullable<Awaited<ReturnType<typeof getOfficerDashboard>>>
-export type GetOfficerDashboardQueryError = ErrorType<unknown>
+export type GetOfficerDashboardQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary Placement officer dashboard stats
  */
 
-export function useGetOfficerDashboard<TData = Awaited<ReturnType<typeof getOfficerDashboard>>, TError = ErrorType<unknown>>(
+export function useGetOfficerDashboard<TData = Awaited<ReturnType<typeof getOfficerDashboard>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getOfficerDashboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -4031,7 +4033,7 @@ export const getGetPlacementStatsQueryKey = () => {
     }
 
 
-export const getGetPlacementStatsQueryOptions = <TData = Awaited<ReturnType<typeof getPlacementStats>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlacementStats>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetPlacementStatsQueryOptions = <TData = Awaited<ReturnType<typeof getPlacementStats>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlacementStats>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -4050,14 +4052,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetPlacementStatsQueryResult = NonNullable<Awaited<ReturnType<typeof getPlacementStats>>>
-export type GetPlacementStatsQueryError = ErrorType<unknown>
+export type GetPlacementStatsQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary Placement statistics (batch-wise, dept-wise)
  */
 
-export function useGetPlacementStats<TData = Awaited<ReturnType<typeof getPlacementStats>>, TError = ErrorType<unknown>>(
+export function useGetPlacementStats<TData = Awaited<ReturnType<typeof getPlacementStats>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getPlacementStats>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -4108,7 +4110,7 @@ export const getGetSkillGapSummaryQueryKey = () => {
     }
 
 
-export const getGetSkillGapSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getSkillGapSummary>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSkillGapSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetSkillGapSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getSkillGapSummary>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSkillGapSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -4127,14 +4129,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetSkillGapSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getSkillGapSummary>>>
-export type GetSkillGapSummaryQueryError = ErrorType<unknown>
+export type GetSkillGapSummaryQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary Aggregated skill gap across all students
  */
 
-export function useGetSkillGapSummary<TData = Awaited<ReturnType<typeof getSkillGapSummary>>, TError = ErrorType<unknown>>(
+export function useGetSkillGapSummary<TData = Awaited<ReturnType<typeof getSkillGapSummary>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getSkillGapSummary>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -4185,7 +4187,7 @@ export const getListAllStudentsQueryKey = () => {
     }
 
 
-export const getListAllStudentsQueryOptions = <TData = Awaited<ReturnType<typeof listAllStudents>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAllStudents>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListAllStudentsQueryOptions = <TData = Awaited<ReturnType<typeof listAllStudents>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAllStudents>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -4204,14 +4206,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListAllStudentsQueryResult = NonNullable<Awaited<ReturnType<typeof listAllStudents>>>
-export type ListAllStudentsQueryError = ErrorType<unknown>
+export type ListAllStudentsQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary List all students (officer view)
  */
 
-export function useListAllStudents<TData = Awaited<ReturnType<typeof listAllStudents>>, TError = ErrorType<unknown>>(
+export function useListAllStudents<TData = Awaited<ReturnType<typeof listAllStudents>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listAllStudents>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -4262,7 +4264,7 @@ export const getGetStudentByIdQueryKey = (id: number,) => {
     }
 
 
-export const getGetStudentByIdQueryOptions = <TData = Awaited<ReturnType<typeof getStudentById>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStudentById>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetStudentByIdQueryOptions = <TData = Awaited<ReturnType<typeof getStudentById>>, TError = ErrorType<ApiErrorResponseResponse>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStudentById>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -4281,14 +4283,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetStudentByIdQueryResult = NonNullable<Awaited<ReturnType<typeof getStudentById>>>
-export type GetStudentByIdQueryError = ErrorType<unknown>
+export type GetStudentByIdQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary Get full student detail (officer view)
  */
 
-export function useGetStudentById<TData = Awaited<ReturnType<typeof getStudentById>>, TError = ErrorType<unknown>>(
+export function useGetStudentById<TData = Awaited<ReturnType<typeof getStudentById>>, TError = ErrorType<ApiErrorResponseResponse>>(
  id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getStudentById>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -4339,7 +4341,7 @@ export const getAdminListUsersQueryKey = () => {
     }
 
 
-export const getAdminListUsersQueryOptions = <TData = Awaited<ReturnType<typeof adminListUsers>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminListUsers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getAdminListUsersQueryOptions = <TData = Awaited<ReturnType<typeof adminListUsers>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminListUsers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -4358,14 +4360,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type AdminListUsersQueryResult = NonNullable<Awaited<ReturnType<typeof adminListUsers>>>
-export type AdminListUsersQueryError = ErrorType<unknown>
+export type AdminListUsersQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary List all users
  */
 
-export function useAdminListUsers<TData = Awaited<ReturnType<typeof adminListUsers>>, TError = ErrorType<unknown>>(
+export function useAdminListUsers<TData = Awaited<ReturnType<typeof adminListUsers>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof adminListUsers>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -4409,7 +4411,7 @@ export const adminCreateUser = async (registerInput: RegisterInput, options?: Re
 
 
 
-export const getAdminCreateUserMutationOptions = <TError = ErrorType<unknown>,
+export const getAdminCreateUserMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUser>>, TError,{data: BodyType<RegisterInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof adminCreateUser>>, TError,{data: BodyType<RegisterInput>}, TContext> => {
 
@@ -4438,12 +4440,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type AdminCreateUserMutationResult = NonNullable<Awaited<ReturnType<typeof adminCreateUser>>>
     export type AdminCreateUserMutationBody = BodyType<RegisterInput>
-    export type AdminCreateUserMutationError = ErrorType<unknown>
+    export type AdminCreateUserMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Create user
  */
-export const useAdminCreateUser = <TError = ErrorType<unknown>,
+export const useAdminCreateUser = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminCreateUser>>, TError,{data: BodyType<RegisterInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof adminCreateUser>>,
@@ -4481,7 +4483,7 @@ export const adminUpdateUser = async (id: number,
 
 
 
-export const getAdminUpdateUserMutationOptions = <TError = ErrorType<unknown>,
+export const getAdminUpdateUserMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUser>>, TError,{id: number;data: BodyType<UserUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUser>>, TError,{id: number;data: BodyType<UserUpdate>}, TContext> => {
 
@@ -4510,12 +4512,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type AdminUpdateUserMutationResult = NonNullable<Awaited<ReturnType<typeof adminUpdateUser>>>
     export type AdminUpdateUserMutationBody = BodyType<UserUpdate>
-    export type AdminUpdateUserMutationError = ErrorType<unknown>
+    export type AdminUpdateUserMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Update user role / status
  */
-export const useAdminUpdateUser = <TError = ErrorType<unknown>,
+export const useAdminUpdateUser = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminUpdateUser>>, TError,{id: number;data: BodyType<UserUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof adminUpdateUser>>,
@@ -4552,7 +4554,7 @@ export const adminDeleteUser = async (id: number, options?: RequestInit): Promis
 
 
 
-export const getAdminDeleteUserMutationOptions = <TError = ErrorType<unknown>,
+export const getAdminDeleteUserMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUser>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUser>>, TError,{id: number}, TContext> => {
 
@@ -4581,12 +4583,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type AdminDeleteUserMutationResult = NonNullable<Awaited<ReturnType<typeof adminDeleteUser>>>
 
-    export type AdminDeleteUserMutationError = ErrorType<unknown>
+    export type AdminDeleteUserMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Delete user
  */
-export const useAdminDeleteUser = <TError = ErrorType<unknown>,
+export const useAdminDeleteUser = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeleteUser>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof adminDeleteUser>>,
@@ -4630,7 +4632,7 @@ export const getListDepartmentsQueryKey = () => {
     }
 
 
-export const getListDepartmentsQueryOptions = <TData = Awaited<ReturnType<typeof listDepartments>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listDepartments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getListDepartmentsQueryOptions = <TData = Awaited<ReturnType<typeof listDepartments>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listDepartments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -4649,14 +4651,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type ListDepartmentsQueryResult = NonNullable<Awaited<ReturnType<typeof listDepartments>>>
-export type ListDepartmentsQueryError = ErrorType<unknown>
+export type ListDepartmentsQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary List departments
  */
 
-export function useListDepartments<TData = Awaited<ReturnType<typeof listDepartments>>, TError = ErrorType<unknown>>(
+export function useListDepartments<TData = Awaited<ReturnType<typeof listDepartments>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listDepartments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
@@ -4700,7 +4702,7 @@ export const createDepartment = async (departmentInput: DepartmentInput, options
 
 
 
-export const getCreateDepartmentMutationOptions = <TError = ErrorType<unknown>,
+export const getCreateDepartmentMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDepartment>>, TError,{data: BodyType<DepartmentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof createDepartment>>, TError,{data: BodyType<DepartmentInput>}, TContext> => {
 
@@ -4729,12 +4731,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type CreateDepartmentMutationResult = NonNullable<Awaited<ReturnType<typeof createDepartment>>>
     export type CreateDepartmentMutationBody = BodyType<DepartmentInput>
-    export type CreateDepartmentMutationError = ErrorType<unknown>
+    export type CreateDepartmentMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Create department
  */
-export const useCreateDepartment = <TError = ErrorType<unknown>,
+export const useCreateDepartment = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createDepartment>>, TError,{data: BodyType<DepartmentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof createDepartment>>,
@@ -4772,7 +4774,7 @@ export const updateDepartment = async (id: number,
 
 
 
-export const getUpdateDepartmentMutationOptions = <TError = ErrorType<unknown>,
+export const getUpdateDepartmentMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateDepartment>>, TError,{id: number;data: BodyType<DepartmentUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof updateDepartment>>, TError,{id: number;data: BodyType<DepartmentUpdate>}, TContext> => {
 
@@ -4801,12 +4803,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type UpdateDepartmentMutationResult = NonNullable<Awaited<ReturnType<typeof updateDepartment>>>
     export type UpdateDepartmentMutationBody = BodyType<DepartmentUpdate>
-    export type UpdateDepartmentMutationError = ErrorType<unknown>
+    export type UpdateDepartmentMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Update department
  */
-export const useUpdateDepartment = <TError = ErrorType<unknown>,
+export const useUpdateDepartment = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof updateDepartment>>, TError,{id: number;data: BodyType<DepartmentUpdate>}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof updateDepartment>>,
@@ -4843,7 +4845,7 @@ export const adminDeleteDepartment = async (id: number, options?: RequestInit): 
 
 
 
-export const getAdminDeleteDepartmentMutationOptions = <TError = ErrorType<unknown>,
+export const getAdminDeleteDepartmentMutationOptions = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeleteDepartment>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof adminDeleteDepartment>>, TError,{id: number}, TContext> => {
 
@@ -4872,12 +4874,12 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type AdminDeleteDepartmentMutationResult = NonNullable<Awaited<ReturnType<typeof adminDeleteDepartment>>>
 
-    export type AdminDeleteDepartmentMutationError = ErrorType<unknown>
+    export type AdminDeleteDepartmentMutationError = ErrorType<ApiErrorResponseResponse>
 
     /**
  * @summary Delete department
  */
-export const useAdminDeleteDepartment = <TError = ErrorType<unknown>,
+export const useAdminDeleteDepartment = <TError = ErrorType<ApiErrorResponseResponse>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof adminDeleteDepartment>>, TError,{id: number}, TContext>, request?: SecondParameter<typeof customFetch>}
  ): UseMutationResult<
         Awaited<ReturnType<typeof adminDeleteDepartment>>,
@@ -4921,7 +4923,7 @@ export const getGetAdminDashboardQueryKey = () => {
     }
 
 
-export const getGetAdminDashboardQueryOptions = <TData = Awaited<ReturnType<typeof getAdminDashboard>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminDashboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+export const getGetAdminDashboardQueryOptions = <TData = Awaited<ReturnType<typeof getAdminDashboard>>, TError = ErrorType<ApiErrorResponseResponse>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminDashboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -4940,14 +4942,14 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetAdminDashboardQueryResult = NonNullable<Awaited<ReturnType<typeof getAdminDashboard>>>
-export type GetAdminDashboardQueryError = ErrorType<unknown>
+export type GetAdminDashboardQueryError = ErrorType<ApiErrorResponseResponse>
 
 
 /**
  * @summary Admin system overview
  */
 
-export function useGetAdminDashboard<TData = Awaited<ReturnType<typeof getAdminDashboard>>, TError = ErrorType<unknown>>(
+export function useGetAdminDashboard<TData = Awaited<ReturnType<typeof getAdminDashboard>>, TError = ErrorType<ApiErrorResponseResponse>>(
   options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAdminDashboard>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
 
  ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {

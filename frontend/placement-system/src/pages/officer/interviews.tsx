@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogS
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import { toastRequestError } from '@/lib/errors';
 import { Search, Plus, Calendar, Edit, MapPin, Loader2 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 
@@ -89,7 +90,7 @@ export default function OfficerInterviewsPage() {
           queryClient.invalidateQueries({ queryKey: getListInterviewsQueryKey() });
           setIsDialogOpen(false);
         },
-        onError: () => toast({ title: 'Error', description: 'Update failed', variant: 'destructive' })
+        onError: (error) => toastRequestError(error, 'Could not update interview', 'The interview was not updated.')
       });
     } else {
       scheduleInterview.mutate({ data: {
@@ -105,7 +106,7 @@ export default function OfficerInterviewsPage() {
           queryClient.invalidateQueries({ queryKey: getListInterviewsQueryKey() });
           setIsDialogOpen(false);
         },
-        onError: () => toast({ title: 'Error', description: 'Scheduling failed', variant: 'destructive' })
+        onError: (error) => toastRequestError(error, 'Could not schedule interview', 'The interview was not scheduled.')
       });
     }
   };

@@ -5,6 +5,18 @@
  * Student Career Development and Placement Readiness System API
  * OpenAPI spec version: 0.1.0
  */
+export type ApiErrorBodyFieldErrors = {[key: string]: string[]};
+
+export interface ApiErrorBody {
+  /** User-safe error message. */
+  error: string;
+  /** Stable machine-readable error category. */
+  code: string;
+  status: number;
+  requestId: string;
+  fieldErrors?: ApiErrorBodyFieldErrors;
+}
+
 export interface HealthStatus {
   status: string;
 }
@@ -929,6 +941,11 @@ export interface AdminDashboard {
   systemHealth: string;
   recentActivity?: string[];
 }
+
+/**
+ * Safe, structured API error response.
+ */
+export type ApiErrorResponseResponse = ApiErrorBody;
 
 export type DisconnectCodingProfile200RevocationStatus = typeof DisconnectCodingProfile200RevocationStatus[keyof typeof DisconnectCodingProfile200RevocationStatus];
 

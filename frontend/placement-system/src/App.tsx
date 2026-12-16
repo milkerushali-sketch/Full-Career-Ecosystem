@@ -1,11 +1,14 @@
 import React from 'react';
 import { Route, Switch, Router as WouterRouter, useLocation } from 'wouter';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ThemeProvider } from 'next-themes';
+import { getUserFriendlyErrorMessage } from '@workspace/api-client-react';
 import { Toaster } from '@/components/ui/toaster';
+import { ToastAction, type ToastActionElement } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { AuthProvider, useAuth } from '@/lib/auth';
 import { DashboardLayout } from '@/components/layout/dashboard-layout';
+import { toast } from '@/hooks/use-toast';
 
 // Pages
 import NotFound from '@/pages/not-found';
@@ -42,7 +45,42 @@ import AdminDepartments from '@/pages/admin/departments';
 import AdminCompanies from '@/pages/admin/companies';
 import AdminSettings from '@/pages/admin/settings';
 
+let queryClientRef: QueryClient | null = null;
+let lastErrorToast = { key: '', time: 0 };
+
+function showRequestError(error: unknown, title: string, action?: ToastActionElement) {
+  const message = getUserFriendlyErrorMessage(error);
+  const key = `${title}:${message.replace(/\s+\(Reference: [^)]+\)$/, '')}`;
+  const now = Date.now();
+  if (key === lastErrorToast.key && now - lastErrorToast.time < 2000) return;
+  lastErrorToast = { key, time: now };
+  toast({ title, description: message, variant: 'destructive', ...(action ? { action } : {}) });
+}
+
 const queryClient = new QueryClient({
+  queryCache: new QueryCache({
+    onError: (error, query) => {
+      if (query.meta?.suppressErrorToast === true) return;
+      showRequestError(
+        error,
+        'Could not load data',
+        <ToastAction
+          altText="Retry loading data"
+          onClick={() => {
+            if (queryClientRef) void queryClientRef.refetchQueries({ queryKey: query.queryKey });
+          }}
+        >
+          Retry
+        </ToastAction>,
+      );
+    },
+  }),
+  mutationCache: new MutationCache({
+    onError: (error, _variables, _context, mutation) => {
+      if (mutation.options.onError) return;
+      showRequestError(error, 'Could not save your changes');
+    },
+  }),
   defaultOptions: {
     queries: {
       retry: 1,
@@ -50,6 +88,7 @@ const queryClient = new QueryClient({
     },
   },
 });
+queryClientRef = queryClient;
 
 function ProtectedRoute({ component: Component, allowedRoles }: { component: React.ComponentType<any>, allowedRoles: string[] }) {
   const { user, isAuthenticated } = useAuth();

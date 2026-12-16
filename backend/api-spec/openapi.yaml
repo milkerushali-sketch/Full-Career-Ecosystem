@@ -44,12 +44,16 @@ paths:
       tags: [health]
       summary: Health check
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Healthy
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+        "503":
+          $ref: "#/components/responses/ApiErrorResponse"
 
   # ─── Auth ───────────────────────────────────────────────────────────────────
   /auth/login:
@@ -64,6 +68,8 @@ paths:
             schema:
               $ref: "#/components/schemas/LoginCredentials"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Auth tokens
           content:
@@ -71,7 +77,11 @@ paths:
               schema:
                 $ref: "#/components/schemas/AuthResponse"
         "401":
-          description: Invalid credentials
+          description: Invalid credentials or inactive account
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApiErrorBody"
 
   /auth/register:
     post:
@@ -85,6 +95,8 @@ paths:
             schema:
               $ref: "#/components/schemas/RegisterInput"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "201":
           description: Created
           content:
@@ -98,6 +110,8 @@ paths:
       tags: [auth]
       summary: Get current user
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Current user
           content:
@@ -117,6 +131,8 @@ paths:
             schema:
               $ref: "#/components/schemas/UpdateAccountBody"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Updated account
           content:
@@ -136,6 +152,8 @@ paths:
             schema:
               $ref: "#/components/schemas/ChangePasswordBody"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Password changed
           content:
@@ -150,6 +168,8 @@ paths:
       tags: [students]
       summary: Get my student profile
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Profile
           content:
@@ -167,6 +187,8 @@ paths:
             schema:
               $ref: "#/components/schemas/StudentProfileUpdate"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Updated profile
           content:
@@ -180,6 +202,8 @@ paths:
       tags: [students]
       summary: Get my academic records
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Academic records
           content:
@@ -197,6 +221,8 @@ paths:
             schema:
               $ref: "#/components/schemas/AcademicsUpdate"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Updated academics
           content:
@@ -210,6 +236,8 @@ paths:
       tags: [students]
       summary: Get student dashboard summary
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Dashboard data
           content:
@@ -224,6 +252,8 @@ paths:
       tags: [skills]
       summary: List my skills
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Skills list
           content:
@@ -243,6 +273,8 @@ paths:
             schema:
               $ref: "#/components/schemas/SkillInput"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "201":
           description: Created
           content:
@@ -262,6 +294,8 @@ paths:
           schema:
             type: integer
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "204":
           description: Deleted
 
@@ -272,6 +306,8 @@ paths:
       tags: [projects]
       summary: List my projects
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Projects
           content:
@@ -291,6 +327,8 @@ paths:
             schema:
               $ref: "#/components/schemas/ProjectInput"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "201":
           description: Created
           content:
@@ -316,6 +354,8 @@ paths:
             schema:
               $ref: "#/components/schemas/ProjectUpdate"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Updated
           content:
@@ -333,6 +373,8 @@ paths:
           schema:
             type: integer
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "204":
           description: Deleted
 
@@ -343,6 +385,8 @@ paths:
       tags: [internships]
       summary: List my internships
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Internships
           content:
@@ -362,6 +406,8 @@ paths:
             schema:
               $ref: "#/components/schemas/InternshipInput"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "201":
           description: Created
           content:
@@ -387,6 +433,8 @@ paths:
             schema:
               $ref: "#/components/schemas/InternshipUpdate"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Updated
           content:
@@ -404,6 +452,8 @@ paths:
           schema:
             type: integer
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "204":
           description: Deleted
 
@@ -414,6 +464,8 @@ paths:
       tags: [certifications]
       summary: List my certifications
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Certifications
           content:
@@ -433,6 +485,8 @@ paths:
             schema:
               $ref: "#/components/schemas/CertificationInput"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "201":
           description: Created
           content:
@@ -452,6 +506,8 @@ paths:
           schema:
             type: integer
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "204":
           description: Deleted
 
@@ -462,6 +518,8 @@ paths:
       tags: [students]
       summary: Get my coding profiles
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Coding profiles
           content:
@@ -479,6 +537,8 @@ paths:
             schema:
               $ref: "#/components/schemas/CodingProfilesUpdate"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Updated
           content:
@@ -498,6 +558,8 @@ paths:
             type: string
             enum: [github, leetcode, hackerrank, codeforces, duolingo]
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Refreshed platform synchronization result
           content:
@@ -517,6 +579,8 @@ paths:
             type: string
             enum: [github, leetcode, hackerrank, codeforces, duolingo]
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Disconnected and local credentials cleared
           content:
@@ -534,6 +598,8 @@ paths:
       tags: [students]
       summary: Start official GitHub account verification
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: GitHub OAuth authorization URL
           content:
@@ -561,6 +627,8 @@ paths:
           schema:
             type: string
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "302":
           description: Redirect to the coding profiles page with verification result
 
@@ -571,6 +639,8 @@ paths:
       tags: [ai]
       summary: Get latest AI analysis for current student
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: AI analysis
           content:
@@ -582,6 +652,8 @@ paths:
       tags: [ai]
       summary: Trigger fresh AI analysis
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Fresh analysis
           content:
@@ -595,6 +667,8 @@ paths:
       tags: [ai]
       summary: Get eligible companies for current student
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Company eligibility list
           content:
@@ -610,6 +684,8 @@ paths:
       tags: [ai]
       summary: Generate an ATS-friendly resume from the student's profile data
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Generated resume
           content:
@@ -629,6 +705,8 @@ paths:
             schema:
               $ref: "#/components/schemas/ResumeUploadBody"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: ATS analysis of the uploaded resume
           content:
@@ -643,6 +721,8 @@ paths:
       tags: [companies]
       summary: List all companies
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Companies
           content:
@@ -662,6 +742,8 @@ paths:
             schema:
               $ref: "#/components/schemas/CompanyInput"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "201":
           description: Created
           content:
@@ -681,6 +763,8 @@ paths:
           schema:
             type: integer
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Company
           content:
@@ -704,6 +788,8 @@ paths:
             schema:
               $ref: "#/components/schemas/CompanyUpdate"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Updated
           content:
@@ -721,6 +807,8 @@ paths:
           schema:
             type: integer
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "204":
           description: Deleted
 
@@ -731,6 +819,8 @@ paths:
       tags: [jobs]
       summary: List all job postings
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Job postings
           content:
@@ -750,6 +840,8 @@ paths:
             schema:
               $ref: "#/components/schemas/JobPostingInput"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "201":
           description: Created
           content:
@@ -775,6 +867,8 @@ paths:
             schema:
               $ref: "#/components/schemas/JobPostingUpdate"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Updated
           content:
@@ -792,6 +886,8 @@ paths:
           schema:
             type: integer
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "204":
           description: Deleted
 
@@ -807,6 +903,8 @@ paths:
           schema:
             type: integer
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "201":
           description: Application submitted
           content:
@@ -821,6 +919,8 @@ paths:
       tags: [interviews]
       summary: List interviews
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Interviews
           content:
@@ -840,6 +940,8 @@ paths:
             schema:
               $ref: "#/components/schemas/InterviewInput"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "201":
           description: Scheduled
           content:
@@ -865,6 +967,8 @@ paths:
             schema:
               $ref: "#/components/schemas/InterviewUpdate"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Updated
           content:
@@ -879,6 +983,8 @@ paths:
       tags: [notifications]
       summary: List my notifications
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Notifications
           content:
@@ -900,6 +1006,8 @@ paths:
           schema:
             type: integer
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Updated
           content:
@@ -913,6 +1021,8 @@ paths:
       tags: [notifications]
       summary: Mark all notifications as read
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Done
 
@@ -923,6 +1033,8 @@ paths:
       tags: [analytics]
       summary: Placement officer dashboard stats
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Officer dashboard
           content:
@@ -936,6 +1048,8 @@ paths:
       tags: [analytics]
       summary: Placement statistics (batch-wise, dept-wise)
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Stats
           content:
@@ -949,6 +1063,8 @@ paths:
       tags: [analytics]
       summary: Aggregated skill gap across all students
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Skill gap summary
           content:
@@ -965,6 +1081,8 @@ paths:
       tags: [analytics]
       summary: List all students (officer view)
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: All students
           content:
@@ -986,6 +1104,8 @@ paths:
           schema:
             type: integer
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Student detail
           content:
@@ -1000,6 +1120,8 @@ paths:
       tags: [admin]
       summary: List all users
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Users
           content:
@@ -1019,6 +1141,8 @@ paths:
             schema:
               $ref: "#/components/schemas/RegisterInput"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "201":
           description: Created
           content:
@@ -1044,6 +1168,8 @@ paths:
             schema:
               $ref: "#/components/schemas/UserUpdate"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Updated
           content:
@@ -1061,6 +1187,8 @@ paths:
           schema:
             type: integer
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "204":
           description: Deleted
 
@@ -1070,6 +1198,8 @@ paths:
       tags: [admin]
       summary: List departments
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Departments
           content:
@@ -1089,6 +1219,8 @@ paths:
             schema:
               $ref: "#/components/schemas/DepartmentInput"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "201":
           description: Created
           content:
@@ -1114,6 +1246,8 @@ paths:
             schema:
               $ref: "#/components/schemas/DepartmentUpdate"
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Updated
           content:
@@ -1131,6 +1265,8 @@ paths:
           schema:
             type: integer
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "204":
           description: Deleted
 
@@ -1140,6 +1276,8 @@ paths:
       tags: [admin]
       summary: Admin system overview
       responses:
+        default:
+          $ref: "#/components/responses/ApiErrorResponse"
         "200":
           description: Admin dashboard
           content:
@@ -1149,6 +1287,27 @@ paths:
 
 components:
   schemas:
+    ApiErrorBody:
+      type: object
+      required: [error, code, status, requestId]
+      properties:
+        error:
+          type: string
+          description: User-safe error message.
+        code:
+          type: string
+          description: Stable machine-readable error category.
+        status:
+          type: integer
+        requestId:
+          type: string
+        fieldErrors:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+
     HealthStatus:
       type: object
       required: [status]
@@ -2494,3 +2653,10 @@ components:
           type: array
           items:
             type: string
+  responses:
+    ApiErrorResponse:
+      description: Safe, structured API error response.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ApiErrorBody"

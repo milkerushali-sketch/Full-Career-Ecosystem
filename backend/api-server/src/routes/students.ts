@@ -17,6 +17,7 @@ import {
 } from "@workspace/db";
 import { eq, and, sql } from "drizzle-orm";
 import { requireAuth, requireRole } from "../lib/auth";
+import { sendApiError } from "../lib/httpErrors";
 import { computeAIAnalysis } from "../lib/ai";
 import jwt from "jsonwebtoken";
 import {
@@ -211,7 +212,7 @@ router.get(
     ]);
 
     if (!user) {
-      res.status(404).json({ error: "User not found" });
+      sendApiError(req, res, 404, "RESOURCE_NOT_FOUND", "Your account could not be found.");
       return;
     }
 
@@ -432,7 +433,7 @@ router.post(
   async (req, res): Promise<void> => {
     const { name, level, category } = req.body;
     if (!name || !level || !category) {
-      res.status(400).json({ error: "name, level and category are required" });
+      sendApiError(req, res, 400, "INVALID_REQUEST", "Skill name, level, and category are required.");
       return;
     }
     const [skill] = await db
@@ -487,7 +488,7 @@ router.post(
       endDate,
     } = req.body;
     if (!title) {
-      res.status(400).json({ error: "title is required" });
+      sendApiError(req, res, 400, "INVALID_REQUEST", "Project title is required.", { title: ["Enter a project title."] });
       return;
     }
     const [project] = await db
@@ -524,7 +525,7 @@ router.patch(
       )
       .returning();
     if (!project) {
-      res.status(404).json({ error: "Not found" });
+      sendApiError(req, res, 404, "RESOURCE_NOT_FOUND", "The requested project could not be found.");
       return;
     }
     res.json({ ...project, techStack: project.techStack ?? [] });
@@ -583,7 +584,7 @@ router.post(
       location,
     } = req.body;
     if (!company || !role) {
-      res.status(400).json({ error: "company and role are required" });
+      sendApiError(req, res, 400, "INVALID_REQUEST", "Internship company and role are required.");
       return;
     }
     const [intern] = await db
@@ -629,7 +630,7 @@ router.patch(
       )
       .returning();
     if (!intern) {
-      res.status(404).json({ error: "Not found" });
+      sendApiError(req, res, 404, "RESOURCE_NOT_FOUND", "The requested internship could not be found.");
       return;
     }
     res.json({
@@ -680,7 +681,7 @@ router.post(
     const { name, issuer, issueDate, expiryDate, credentialUrl, credentialId } =
       req.body;
     if (!name || !issuer) {
-      res.status(400).json({ error: "name and issuer are required" });
+      sendApiError(req, res, 400, "INVALID_REQUEST", "Certification name and issuer are required.");
       return;
     }
     const [cert] = await db
@@ -806,19 +807,19 @@ router.put(
         : existing?.[urlKey] ?? null;
       if (!username) {
         if (submittedUrl) {
-          res.status(400).json({ error: `${platform} profile URL requires a username.` });
+          sendApiError(req, res, 422, "VALIDATION_FAILED", `Enter a ${platform} username before adding its profile URL.`, { [urlKey]: ["A username is required for this profile URL."] });
           return;
         }
         if (Object.prototype.hasOwnProperty.call(updates, urlKey)) updates[urlKey] = null;
         continue;
       }
       if (!isValidPlatformUsername(platform, username)) {
-        res.status(400).json({ error: `Invalid ${platform} username.` });
+        sendApiError(req, res, 422, "VALIDATION_FAILED", `Enter a valid ${platform} username.`, { [usernameKey]: ["Enter a valid username."] });
         return;
       }
       const normalizedUrl = normalizeProfileUrl(platform, username, submittedUrl);
       if (!normalizedUrl) {
-        res.status(400).json({ error: `${platform} profile URL must match the linked username and use the official HTTPS domain.` });
+        sendApiError(req, res, 422, "VALIDATION_FAILED", `The ${platform} profile URL must match the username and use the official HTTPS address.`, { [urlKey]: ["Enter the matching profile URL using HTTPS."] });
         return;
       }
       updates[urlKey] = normalizedUrl;
@@ -916,12 +917,12 @@ router.post(
     const uid = req.user!.userId;
     const platform = req.params.platform as string;
     if (!["github", "leetcode", "hackerrank", "codeforces", "duolingo"].includes(platform)) {
-      res.status(400).json({ error: "Unsupported platform" });
+      sendApiError(req, res, 400, "INVALID_REQUEST", "Choose a supported coding profile platform.");
       return;
     }
     const [existing] = await db.select().from(codingProfilesTable).where(eq(codingProfilesTable.userId, uid));
     if (!existing) {
-      res.status(404).json({ error: "Profile link not found" });
+      sendApiError(req, res, 404, "RESOURCE_NOT_FOUND", "The requested profile link could not be found.");
       return;
     }
 
@@ -932,7 +933,7 @@ router.post(
       : "duolingoUsername";
     const username = existing[usernameKey as keyof typeof existing] as string | null;
     if (!username) {
-      res.status(400).json({ error: "Profile is not linked" });
+      sendApiError(req, res, 400, "INVALID_REQUEST", "Link this profile before refreshing it.");
       return;
     }
 
@@ -1003,7 +1004,7 @@ router.delete(
   async (req, res): Promise<void> => {
     const platform = req.params.platform as string;
     if (!["github", "leetcode", "hackerrank", "codeforces", "duolingo"].includes(platform)) {
-      res.status(400).json({ error: "Unsupported platform" });
+      sendApiError(req, res, 400, "INVALID_REQUEST", "Choose a supported coding profile platform.");
       return;
     }
     const uid = req.user!.userId;
@@ -1038,7 +1039,7 @@ router.post(
     const redirectUri = process.env.GITHUB_OAUTH_REDIRECT_URI?.trim();
     const encryptionKey = process.env.INTEGRATION_ENCRYPTION_KEY;
     if (!clientId || !redirectUri || !process.env.GITHUB_CLIENT_SECRET?.trim() || !encryptionKey || encryptionKey.length < 32) {
-      res.status(503).json({ error: "GitHub OAuth and its server-side encryption key are not configured." });
+      sendApiError(req, res, 503, "GITHUB_OAUTH_UNAVAILABLE", "GitHub sign-in is currently unavailable. Please try again later.");
       return;
     }
     const state = jwt.sign(

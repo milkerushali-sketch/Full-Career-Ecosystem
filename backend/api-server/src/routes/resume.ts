@@ -14,6 +14,7 @@ import {
 } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { requireAuth, requireRole } from "../lib/auth";
+import { HttpError, sendApiError } from "../lib/httpErrors";
 import { extractTextFromPdf } from "../lib/pdfText";
 import { analyzeResumeUpload } from "../lib/resumeMatch";
 import { analyzeResumeWithGemini, buildResumeWithGemini } from "../lib/resumeAi";
@@ -23,7 +24,7 @@ const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 }, // 5MB
   fileFilter: (_req, file, cb) => {
-    if (file.mimetype !== "application/pdf") { cb(new Error("Only PDF files are supported")); return; }
+    if (file.mimetype !== "application/pdf") { cb(new HttpError(422, "INVALID_FILE_TYPE", "Please upload a PDF file.")); return; }
     cb(null, true);
   },
 });
@@ -46,7 +47,7 @@ async function loadFullProfile(uid: number) {
 router.post("/students/resume/build", requireAuth, requireRole("student"), async (req, res): Promise<void> => {
   const uid = req.user!.userId;
   const { user, profile, skills, projects, internships, certifications, semesters, coding } = await loadFullProfile(uid);
-  if (!user) { res.status(404).json({ error: "User not found" }); return; }
+  if (!user) { sendApiError(req, res, 404, "RESOURCE_NOT_FOUND", "Your account could not be found."); return; }
 
   const resume = await buildResumeWithGemini({
     name: user.name,
@@ -96,17 +97,17 @@ router.post("/students/resume/build", requireAuth, requireRole("student"), async
 // ── POST /students/resume/upload ─────────────────────────────────────────────
 router.post("/students/resume/upload", requireAuth, requireRole("student"), upload.single("file"), async (req, res): Promise<void> => {
   const uid = req.user!.userId;
-  if (!req.file) { res.status(400).json({ error: "A PDF file is required (field name: file)" }); return; }
+  if (!req.file) { sendApiError(req, res, 400, "INVALID_REQUEST", "Choose a PDF file to upload."); return; }
 
   let resumeText: string;
   try {
     resumeText = await extractTextFromPdf(req.file.buffer);
   } catch {
-    res.status(400).json({ error: "Could not read this PDF. Make sure it's a valid, text-based PDF (not a scanned image)." });
+    sendApiError(req, res, 422, "INVALID_RESUME_FILE", "We couldn't read this PDF. Upload a valid text-based PDF.");
     return;
   }
   if (!resumeText || resumeText.length < 20) {
-    res.status(400).json({ error: "No readable text found in this PDF. Scanned/image-only resumes cannot be parsed for ATS analysis." });
+    sendApiError(req, res, 422, "INVALID_RESUME_FILE", "This PDF has no readable text. Scanned or image-only resumes cannot be analyzed.");
     return;
   }
 

@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import { usersTable, departmentsTable, companiesTable, jobPostingsTable, interviewsTable, studentProfilesTable } from "@workspace/db";
 import { eq, sql } from "drizzle-orm";
 import { requireAuth, requireRole } from "../lib/auth";
+import { sendApiError } from "../lib/httpErrors";
 import bcrypt from "bcryptjs";
 import { signToken } from "../lib/auth";
 
@@ -44,7 +45,7 @@ router.get("/admin/users", requireAuth, requireRole("admin"), async (req, res): 
 
 router.post("/admin/users", requireAuth, requireRole("admin"), async (req, res): Promise<void> => {
   const { name, email, password, role = "student", departmentId } = req.body;
-  if (!name || !email || !password) { res.status(400).json({ error: "name, email and password required" }); return; }
+  if (!name || !email || !password) { sendApiError(req, res, 400, "INVALID_REQUEST", "Name, email, and password are required."); return; }
 
   const passwordHash = await bcrypt.hash(password, 10);
   const [user] = await db.insert(usersTable).values({
@@ -63,7 +64,7 @@ router.patch("/admin/users/:id", requireAuth, requireRole("admin"), async (req, 
   const id = parseInt(req.params.id as string);
   const { role, isActive } = req.body;
   const [user] = await db.update(usersTable).set({ role, isActive }).where(eq(usersTable.id, id)).returning();
-  if (!user) { res.status(404).json({ error: "User not found" }); return; }
+  if (!user) { sendApiError(req, res, 404, "RESOURCE_NOT_FOUND", "The requested user could not be found."); return; }
   const { passwordHash: _, ...safe } = user;
   res.json({ ...safe, createdAt: user.createdAt.toISOString() });
 });
@@ -88,7 +89,7 @@ router.get("/admin/departments", requireAuth, requireRole("admin", "officer"), a
 
 router.post("/admin/departments", requireAuth, requireRole("admin"), async (req, res): Promise<void> => {
   const { name, code, hodName } = req.body;
-  if (!name || !code) { res.status(400).json({ error: "name and code required" }); return; }
+  if (!name || !code) { sendApiError(req, res, 400, "INVALID_REQUEST", "Department name and code are required."); return; }
   const [dept] = await db.insert(departmentsTable).values({ name, code, hodName }).returning();
   res.status(201).json({ ...dept, studentCount: 0 });
 });
@@ -96,7 +97,7 @@ router.post("/admin/departments", requireAuth, requireRole("admin"), async (req,
 router.patch("/admin/departments/:id", requireAuth, requireRole("admin"), async (req, res): Promise<void> => {
   const id = parseInt(req.params.id as string);
   const [dept] = await db.update(departmentsTable).set(req.body).where(eq(departmentsTable.id, id)).returning();
-  if (!dept) { res.status(404).json({ error: "Department not found" }); return; }
+  if (!dept) { sendApiError(req, res, 404, "RESOURCE_NOT_FOUND", "The requested department could not be found."); return; }
   res.json({ ...dept, studentCount: 0 });
 });
 

@@ -212,18 +212,28 @@ async function fetchJson(url: string, init?: RequestInit): Promise<{ ok: true; v
         ok: false,
         status: response.status,
         error: response.status === 429
-          ? "External platform rate limit reached. Try again later."
-          : `External API returned HTTP ${response.status}`,
+          ? "The platform is rate limiting requests. Try again shortly."
+          : response.status === 401 || response.status === 403
+            ? "The platform did not authorize this request. Reconnect if the issue persists."
+            : response.status === 404
+              ? "The requested platform profile could not be found."
+              : response.status >= 500
+                ? "The platform is temporarily unavailable. Try again shortly."
+                : "We could not retrieve information from the connected platform.",
       };
     }
-    return { ok: true, value: await response.json() };
+    try {
+      return { ok: true, value: await response.json() };
+    } catch {
+      return { ok: false, status: 502, error: "The platform returned an unreadable response. Try again shortly." };
+    }
   } catch (error) {
     return {
       ok: false,
-      status: 0,
+      status: error instanceof Error && error.name === "AbortError" ? 504 : 503,
       error: error instanceof Error && error.name === "AbortError"
-        ? "External platform request timed out."
-        : "External platform request failed.",
+        ? "The platform request timed out. Try again shortly."
+        : "We could not connect to the platform. Try again shortly.",
     };
   } finally {
     clearTimeout(timer);

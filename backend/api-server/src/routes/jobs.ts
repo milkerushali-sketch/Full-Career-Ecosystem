@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import { jobPostingsTable, jobApplicationsTable, companiesTable, notificationsTable, usersTable } from "@workspace/db";
 import { eq, and, sql } from "drizzle-orm";
 import { requireAuth, requireRole } from "../lib/auth";
+import { sendApiError } from "../lib/httpErrors";
 
 const router = Router();
 
@@ -27,7 +28,7 @@ router.get("/jobs", requireAuth, async (req, res): Promise<void> => {
 
 router.post("/jobs", requireAuth, requireRole("officer", "admin"), async (req, res): Promise<void> => {
   const { title, companyId, description, eligibilityCriteria, applicationDeadline, status, ctc, openings } = req.body;
-  if (!title || !companyId) { res.status(400).json({ error: "title and companyId are required" }); return; }
+  if (!title || !companyId) { sendApiError(req, res, 400, "INVALID_REQUEST", "Job title and company are required."); return; }
 
   const [job] = await db.insert(jobPostingsTable).values({
     title, companyId, description, eligibilityCriteria, applicationDeadline,
@@ -58,7 +59,7 @@ router.patch("/jobs/:id", requireAuth, requireRole("officer", "admin"), async (r
   const id = parseInt(req.params.id as string);
   const body = { ...req.body, ctc: req.body.ctc != null ? String(req.body.ctc) : undefined };
   const [job] = await db.update(jobPostingsTable).set(body).where(eq(jobPostingsTable.id, id)).returning();
-  if (!job) { res.status(404).json({ error: "Job not found" }); return; }
+  if (!job) { sendApiError(req, res, 404, "RESOURCE_NOT_FOUND", "The requested job could not be found."); return; }
   const [company] = await db.select().from(companiesTable).where(eq(companiesTable.id, job.companyId));
   const [cnt] = await db.select({ count: sql<number>`COUNT(*)` }).from(jobApplicationsTable).where(eq(jobApplicationsTable.jobId, id));
   res.json({ ...job, companyName: company?.name ?? "", applicationCount: Number(cnt?.count ?? 0), ctc: job.ctc ? parseFloat(job.ctc) : null });
@@ -76,7 +77,7 @@ router.post("/jobs/:id/apply", requireAuth, requireRole("student"), async (req, 
 
   const [existing] = await db.select().from(jobApplicationsTable)
     .where(and(eq(jobApplicationsTable.jobId, jobId), eq(jobApplicationsTable.studentId, studentId)));
-  if (existing) { res.status(400).json({ error: "Already applied" }); return; }
+  if (existing) { sendApiError(req, res, 409, "DUPLICATE_RECORD", "You have already applied for this job."); return; }
 
   const [app] = await db.insert(jobApplicationsTable).values({ jobId, studentId, status: "applied" }).returning();
   res.status(201).json({ ...app, appliedAt: app.appliedAt.toISOString() });

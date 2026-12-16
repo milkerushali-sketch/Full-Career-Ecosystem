@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
+import { toastRequestError } from '@/lib/errors';
 import { Plus, Loader2, Briefcase, Calendar, Edit, Trash2, MapPin, IndianRupee } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 
@@ -70,7 +71,7 @@ export default function StudentInternshipsPage() {
           queryClient.invalidateQueries({ queryKey: getListMyInternshipsQueryKey() });
           setIsDialogOpen(false);
         },
-        onError: () => toast({ title: 'Error', description: 'Failed to update internship', variant: 'destructive' })
+        onError: (error) => toastRequestError(error, 'Could not update internship', 'The internship was not updated.')
       });
     } else {
       addInternship.mutate({ data: payload }, {
@@ -79,7 +80,7 @@ export default function StudentInternshipsPage() {
           queryClient.invalidateQueries({ queryKey: getListMyInternshipsQueryKey() });
           setIsDialogOpen(false);
         },
-        onError: () => toast({ title: 'Error', description: 'Failed to add internship', variant: 'destructive' })
+        onError: (error) => toastRequestError(error, 'Could not add internship', 'The internship was not added.')
       });
     }
   };
@@ -91,7 +92,7 @@ export default function StudentInternshipsPage() {
           toast({ title: 'Success', description: 'Internship deleted' });
           queryClient.invalidateQueries({ queryKey: getListMyInternshipsQueryKey() });
         },
-        onError: () => toast({ title: 'Error', description: 'Failed to delete internship', variant: 'destructive' })
+        onError: (error) => toastRequestError(error, 'Could not delete internship', 'The internship was not deleted.')
       });
     }
   };

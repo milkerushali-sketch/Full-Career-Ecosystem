@@ -8,6 +8,7 @@ export type BodyType<T> = T;
 
 export type AuthTokenGetter = () => Promise<string | null> | string | null;
 export type AuthUnauthorizedHandler = () => void;
+export type ApiFieldErrors = Record<string, string[]>;
 
 const NO_BODY_STATUS = new Set([204, 205, 304]);
 const DEFAULT_JSON_ACCEPT = "application/json, application/problem+json";
@@ -150,31 +151,81 @@ function getStringField(value: unknown, key: string): string | undefined {
   return trimmed === "" ? undefined : trimmed;
 }
 
-function truncate(text: string, maxLength = 300): string {
-  return text.length > maxLength ? `${text.slice(0, maxLength - 1)}…` : text;
+function getFieldErrors(data: unknown): ApiFieldErrors | undefined {
+  if (!data || typeof data !== "object") return undefined;
+  const fieldErrors = (data as Record<string, unknown>).fieldErrors;
+  if (!fieldErrors || typeof fieldErrors !== "object" || Array.isArray(fieldErrors)) return undefined;
+
+  const result: ApiFieldErrors = {};
+  for (const [field, messages] of Object.entries(fieldErrors)) {
+    if (Array.isArray(messages)) {
+      result[field] = messages.filter((message): message is string => typeof message === "string");
+    } else if (typeof messages === "string") {
+      result[field] = [messages];
+    }
+  }
+  return Object.keys(result).length ? result : undefined;
 }
 
-function buildErrorMessage(response: Response, data: unknown): string {
-  const prefix = `HTTP ${response.status} ${response.statusText}`;
-
-  if (typeof data === "string") {
-    const text = data.trim();
-    return text ? `${prefix}: ${truncate(text)}` : prefix;
+function friendlyApiMessage(status: number, code: string, url: string): string {
+  if (code === "INVALID_CREDENTIALS" || (status === 401 && /\/auth\/login(?:[?#]|$)/.test(url))) {
+    return "Email or password is incorrect.";
   }
 
-  const title = getStringField(data, "title");
-  const detail = getStringField(data, "detail");
-  const message =
-    getStringField(data, "message") ??
-    getStringField(data, "error_description") ??
-    getStringField(data, "error");
+  const messages: Record<string, string> = {
+    ACCOUNT_INACTIVE: "This account is inactive. Contact your administrator for help.",
+    SESSION_EXPIRED: "Your session has expired. Please sign in again.",
+    AUTH_REQUIRED: "Please sign in to continue.",
+    FORBIDDEN: "You do not have permission to access this resource.",
+    API_ENDPOINT_NOT_FOUND: "This service endpoint is currently unavailable.",
+    RESOURCE_NOT_FOUND: "The requested record could not be found.",
+    EXTERNAL_PROFILE_NOT_FOUND: "The requested profile could not be found on that platform.",
+    INVALID_REQUEST: "Please check the submitted information.",
+    INVALID_JSON: "The request could not be read. Please check the submitted information.",
+    VALIDATION_FAILED: "Please check the highlighted fields.",
+    DUPLICATE_RECORD: "This record already exists.",
+    EMAIL_ALREADY_REGISTERED: "An account with this email already exists. Sign in or use another email.",
+    RATE_LIMITED: "Too many requests. Please wait a moment and try again.",
+    DATABASE_UNAVAILABLE: "The service is temporarily unavailable. Your data has not been confirmed as saved.",
+    UPSTREAM_UNAVAILABLE: "We could not retrieve information from the connected platform. Please try again.",
+    UPSTREAM_TIMEOUT: "The connected platform took too long to respond. Please try again.",
+    REQUEST_TIMEOUT: "The server took too long to respond. Please try again.",
+    INTEGRATION_UNAVAILABLE: "This platform integration is not currently supported.",
+    GITHUB_OAUTH_UNAVAILABLE: "GitHub sign-in is currently unavailable. Please try again later.",
+    CURRENT_PASSWORD_INVALID: "Current password is incorrect.",
+    INVALID_FILE_TYPE: "Please upload a PDF file.",
+    INVALID_RESUME_FILE: "We couldn't read this PDF. Upload a valid text-based PDF.",
+    FILE_TOO_LARGE: "This file is too large. Choose a smaller file and try again.",
+  };
+  if (messages[code]) return messages[code];
 
-  if (title && detail) return `${prefix}: ${title} — ${detail}`;
-  if (detail) return `${prefix}: ${detail}`;
-  if (message) return `${prefix}: ${message}`;
-  if (title) return `${prefix}: ${title}`;
-
-  return prefix;
+  switch (status) {
+    case 400:
+    case 422:
+      return "Please check the submitted information.";
+    case 408:
+      return "The server took too long to respond. Please try again.";
+    case 401:
+      return "Your session has expired. Please sign in again.";
+    case 403:
+      return "You do not have permission to access this resource.";
+    case 404:
+      return "The requested record or page could not be found.";
+    case 413:
+      return "This file is too large. Choose a smaller file and try again.";
+    case 409:
+      return "This record conflicts with existing information.";
+    case 429:
+      return "Too many requests. Please wait a moment and try again.";
+    case 502:
+      return "We could not retrieve information from the connected service. Please try again.";
+    case 503:
+      return "The service is temporarily unavailable. Your data has not been confirmed as saved.";
+    case 504:
+      return "The server took too long to respond. Please try again.";
+    default:
+      return "We couldn't complete your request due to a server issue. Please try again.";
+  }
 }
 
 export class ApiError<T = unknown> extends Error {
@@ -182,6 +233,9 @@ export class ApiError<T = unknown> extends Error {
   readonly status: number;
   readonly statusText: string;
   readonly data: T | null;
+  readonly code: string;
+  readonly requestId: string | null;
+  readonly fieldErrors?: ApiFieldErrors;
   readonly headers: Headers;
   readonly response: Response;
   readonly method: string;
@@ -192,12 +246,23 @@ export class ApiError<T = unknown> extends Error {
     data: T | null,
     requestInfo: { method: string; url: string },
   ) {
-    super(buildErrorMessage(response, data));
+    const bodyCode = getStringField(data, "code");
+    const legacyError = getStringField(data, "error");
+    const code = bodyCode ??
+      (response.status === 404
+        ? legacyError ? "RESOURCE_NOT_FOUND" : "API_ENDPOINT_NOT_FOUND"
+        : response.status === 401 && /\/auth\/login(?:[?#]|$)/.test(requestInfo.url)
+          ? "INVALID_CREDENTIALS"
+          : "");
+    super(friendlyApiMessage(response.status, code, requestInfo.url));
     Object.setPrototypeOf(this, new.target.prototype);
 
     this.status = response.status;
     this.statusText = response.statusText;
     this.data = data;
+    this.code = code;
+    this.requestId = getStringField(data, "requestId") ?? response.headers.get("x-request-id");
+    this.fieldErrors = getFieldErrors(data);
     this.headers = response.headers;
     this.response = response;
     this.method = requestInfo.method;
@@ -205,10 +270,26 @@ export class ApiError<T = unknown> extends Error {
   }
 }
 
+export class ApiNetworkError extends Error {
+  readonly name = "ApiNetworkError";
+  readonly code: "NETWORK_UNAVAILABLE" | "REQUEST_TIMEOUT";
+
+  constructor(timedOut: boolean) {
+    super(
+      timedOut
+        ? "The server took too long to respond. Please try again."
+        : "We cannot connect to the server. Please try again shortly.",
+    );
+    Object.setPrototypeOf(this, new.target.prototype);
+    this.code = timedOut ? "REQUEST_TIMEOUT" : "NETWORK_UNAVAILABLE";
+  }
+}
+
 export class ResponseParseError extends Error {
   readonly name = "ResponseParseError";
   readonly status: number;
   readonly statusText: string;
+  readonly requestId: string | null;
   readonly headers: Headers;
   readonly response: Response;
   readonly method: string;
@@ -222,14 +303,12 @@ export class ResponseParseError extends Error {
     cause: unknown,
     requestInfo: { method: string; url: string },
   ) {
-    super(
-      `Failed to parse response from ${requestInfo.method} ${response.url || requestInfo.url} ` +
-        `(${response.status} ${response.statusText}) as JSON`,
-    );
+    super("The server returned an unreadable response. Please try again.");
     Object.setPrototypeOf(this, new.target.prototype);
 
     this.status = response.status;
     this.statusText = response.statusText;
+    this.requestId = response.headers.get("x-request-id");
     this.headers = response.headers;
     this.response = response;
     this.method = requestInfo.method;
@@ -237,6 +316,19 @@ export class ResponseParseError extends Error {
     this.rawBody = rawBody;
     this.cause = cause;
   }
+}
+
+export function getUserFriendlyErrorMessage(error: unknown, fallback?: string): string {
+  if (error instanceof ApiError) {
+    return error.requestId ? `${error.message} (Reference: ${error.requestId})` : error.message;
+  }
+  if (error instanceof ResponseParseError) {
+    return error.requestId ? `${error.message} (Reference: ${error.requestId})` : error.message;
+  }
+  if (error instanceof ApiNetworkError) {
+    return error.message;
+  }
+  return fallback ?? "We couldn't complete your request. Please try again.";
 }
 
 async function parseJsonBody(
@@ -366,7 +458,15 @@ export async function customFetch<T = unknown>(
 
   const requestInfo = { method, url: resolveUrl(input) };
 
-  const response = await fetch(input, { ...init, method, headers });
+  let response: Response;
+  try {
+    response = await fetch(input, { ...init, method, headers });
+  } catch (error) {
+    const name = error && typeof error === "object" ? (error as { name?: unknown }).name : undefined;
+    if (name === "TimeoutError") throw new ApiNetworkError(true);
+    if (init.signal?.aborted || name === "AbortError") throw error;
+    throw new ApiNetworkError(false);
+  }
 
   if (!response.ok) {
     const errorData = await parseErrorBody(response, method);

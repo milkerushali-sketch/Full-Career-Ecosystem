@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
+import { toastRequestError } from '@/lib/errors';
 import { Search, Plus, Edit, Trash2, Loader2, Network } from 'lucide-react';
 
 export default function AdminDepartmentsPage() {
@@ -57,7 +58,7 @@ export default function AdminDepartmentsPage() {
           queryClient.invalidateQueries({ queryKey: getListDepartmentsQueryKey() });
           setIsDialogOpen(false);
         },
-        onError: () => toast({ title: 'Error', description: 'Update failed', variant: 'destructive' })
+        onError: (error) => toastRequestError(error, 'Could not update department', 'The department was not updated.')
       });
     } else {
       createDepartment.mutate({ data: formData }, {
@@ -66,7 +67,7 @@ export default function AdminDepartmentsPage() {
           queryClient.invalidateQueries({ queryKey: getListDepartmentsQueryKey() });
           setIsDialogOpen(false);
         },
-        onError: () => toast({ title: 'Error', description: 'Creation failed', variant: 'destructive' })
+        onError: (error) => toastRequestError(error, 'Could not create department', 'The department was not created.')
       });
     }
   };
@@ -78,7 +79,7 @@ export default function AdminDepartmentsPage() {
           toast({ title: 'Success', description: 'Department deleted' });
           queryClient.invalidateQueries({ queryKey: getListDepartmentsQueryKey() });
         },
-        onError: () => toast({ title: 'Error', description: 'Cannot delete department in use', variant: 'destructive' })
+        onError: (error) => toastRequestError(error, 'Could not delete department', 'This department may still be in use.')
       });
     }
   };

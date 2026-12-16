@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import { companiesTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { requireAuth, requireRole } from "../lib/auth";
+import { sendApiError } from "../lib/httpErrors";
 
 const router = Router();
 
@@ -24,7 +25,7 @@ router.get("/companies", requireAuth, async (req, res): Promise<void> => {
 router.post("/companies", requireAuth, requireRole("officer", "admin"), async (req, res): Promise<void> => {
   const { name, industry, description, website, logoUrl, minCGPARequired, maxBacklogs,
     requiredSkills, packageMin, packageMax, eligibleDepartments } = req.body;
-  if (!name || !industry) { res.status(400).json({ error: "name and industry are required" }); return; }
+  if (!name || !industry) { sendApiError(req, res, 400, "INVALID_REQUEST", "Company name and industry are required."); return; }
 
   const [company] = await db.insert(companiesTable).values({
     name, industry, description, website, logoUrl,
@@ -42,7 +43,7 @@ router.post("/companies", requireAuth, requireRole("officer", "admin"), async (r
 router.get("/companies/:id", requireAuth, async (req, res): Promise<void> => {
   const id = parseInt(req.params.id as string);
   const [company] = await db.select().from(companiesTable).where(eq(companiesTable.id, id));
-  if (!company) { res.status(404).json({ error: "Company not found" }); return; }
+  if (!company) { sendApiError(req, res, 404, "RESOURCE_NOT_FOUND", "The requested company could not be found."); return; }
   res.json(formatCompany(company));
 });
 
@@ -55,7 +56,7 @@ router.patch("/companies/:id", requireAuth, requireRole("officer", "admin"), asy
     packageMax: req.body.packageMax != null ? String(req.body.packageMax) : undefined,
   };
   const [company] = await db.update(companiesTable).set(body).where(eq(companiesTable.id, id)).returning();
-  if (!company) { res.status(404).json({ error: "Company not found" }); return; }
+  if (!company) { sendApiError(req, res, 404, "RESOURCE_NOT_FOUND", "The requested company could not be found."); return; }
   res.json(formatCompany(company));
 });
 

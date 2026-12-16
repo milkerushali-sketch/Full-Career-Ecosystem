@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import { notificationsTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import { requireAuth } from "../lib/auth";
+import { sendApiError } from "../lib/httpErrors";
 
 const router = Router();
 
@@ -18,7 +19,7 @@ router.patch("/notifications/:id/read", requireAuth, async (req, res): Promise<v
   const [n] = await db.update(notificationsTable).set({ isRead: true })
     .where(and(eq(notificationsTable.id, id), eq(notificationsTable.userId, req.user!.userId)))
     .returning();
-  if (!n) { res.status(404).json({ error: "Notification not found" }); return; }
+  if (!n) { sendApiError(req, res, 404, "RESOURCE_NOT_FOUND", "The requested notification could not be found."); return; }
   res.json({ ...n, createdAt: n.createdAt.toISOString() });
 });
 

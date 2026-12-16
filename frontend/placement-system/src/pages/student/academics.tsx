@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
+import { toastRequestError } from '@/lib/errors';
 import { Save, Loader2, Plus, Trash2 } from 'lucide-react';
 import { ResponsiveContainer, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip } from 'recharts';
 
@@ -53,8 +54,8 @@ export default function StudentAcademicsPage() {
           toast({ title: 'Success', description: 'Academics updated successfully' });
           queryClient.setQueryData(getGetMyAcademicsQueryKey(), updatedData);
         },
-        onError: () => {
-          toast({ title: 'Error', description: 'Failed to update academics', variant: 'destructive' });
+        onError: (error) => {
+          toastRequestError(error, 'Could not update academics', 'Your academic information was not updated.');
         }
       }
     );

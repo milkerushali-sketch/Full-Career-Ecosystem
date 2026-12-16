@@ -9,6 +9,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { toastRequestError } from '@/lib/errors';
 import { Plus, X, Loader2, Target } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -36,7 +37,7 @@ export default function StudentSkillsPage() {
         setIsAddOpen(false);
         setFormData({ name: '', level: 'intermediate', category: 'Technical' });
       },
-      onError: () => toast({ title: 'Error', description: 'Failed to add skill', variant: 'destructive' })
+      onError: (error) => toastRequestError(error, 'Could not add skill', 'The skill was not added.')
     });
   };
 
@@ -46,7 +47,7 @@ export default function StudentSkillsPage() {
         toast({ title: 'Success', description: 'Skill removed' });
         queryClient.invalidateQueries({ queryKey: getListMySkillsQueryKey() });
       },
-      onError: () => toast({ title: 'Error', description: 'Failed to remove skill', variant: 'destructive' })
+      onError: (error) => toastRequestError(error, 'Could not remove skill', 'The skill was not removed.')
     });
   };
 

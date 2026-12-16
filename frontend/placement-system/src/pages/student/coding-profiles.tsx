@@ -6,6 +6,7 @@ import {
   useRefreshCodingProfile,
   useDisconnectCodingProfile,
   useStartGitHubCodingProfileOAuth,
+  getUserFriendlyErrorMessage,
 } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -36,7 +37,9 @@ const platforms: Array<{
 ];
 
 export default function StudentCodingProfilesPage() {
-  const { data: profiles, isLoading, isError, error, refetch } = useGetMyCodingProfiles();
+  const { data: profiles, isLoading, isError, error, refetch } = useGetMyCodingProfiles({
+    query: { queryKey: getGetMyCodingProfilesQueryKey(), meta: { suppressErrorToast: true } },
+  });
   const updateProfiles = useUpdateCodingProfiles();
   const refreshProfile = useRefreshCodingProfile();
   const disconnectProfile = useDisconnectCodingProfile();
@@ -97,7 +100,7 @@ export default function StudentCodingProfilesPage() {
         toast({ title: 'Success', description: 'Profile links updated. Numeric statistics are synchronized only from supported sources.' });
         queryClient.setQueryData(getGetMyCodingProfilesQueryKey(), data);
       },
-      onError: (error) => toast({ title: 'Error', description: error instanceof Error ? error.message : 'Failed to update profile links.', variant: 'destructive' }),
+      onError: (error) => toast({ title: 'Could not update profiles', description: getUserFriendlyErrorMessage(error, 'Your profile links were not updated.'), variant: 'destructive' }),
     });
   };
 
@@ -112,7 +115,7 @@ export default function StudentCodingProfilesPage() {
         });
         queryClient.invalidateQueries({ queryKey: getGetMyCodingProfilesQueryKey() });
       },
-      onError: (error) => toast({ title: 'Synchronization failed', description: error instanceof Error ? error.message : 'The platform could not be refreshed.', variant: 'destructive' }),
+      onError: (error) => toast({ title: 'Synchronization failed', description: getUserFriendlyErrorMessage(error, 'The platform could not be refreshed.'), variant: 'destructive' }),
     });
   };
 
@@ -128,7 +131,7 @@ export default function StudentCodingProfilesPage() {
         });
         queryClient.invalidateQueries({ queryKey: getGetMyCodingProfilesQueryKey() });
       },
-      onError: (error) => toast({ title: 'Disconnect failed', description: error instanceof Error ? error.message : 'The profile could not be disconnected.', variant: 'destructive' }),
+      onError: (error) => toast({ title: 'Disconnect failed', description: getUserFriendlyErrorMessage(error, 'The profile could not be disconnected.'), variant: 'destructive' }),
     });
   };
 
@@ -141,7 +144,7 @@ export default function StudentCodingProfilesPage() {
       onSuccess: (data) => {
         if (data.url) window.location.assign(data.url);
       },
-      onError: () => toast({ title: 'GitHub OAuth unavailable', description: 'GitHub OAuth is not configured on the server.', variant: 'destructive' }),
+      onError: (error) => toast({ title: 'GitHub verification unavailable', description: getUserFriendlyErrorMessage(error, 'GitHub sign-in is currently unavailable.'), variant: 'destructive' }),
     });
   };
 
@@ -150,7 +153,7 @@ export default function StudentCodingProfilesPage() {
     return (
       <div role="alert" className="rounded-lg border border-destructive/40 bg-destructive/5 p-5 text-sm">
         <p className="font-medium text-destructive">Unable to load coding profiles.</p>
-        <p className="mt-1 text-muted-foreground">{error instanceof Error ? error.message : 'The profile service could not be reached.'}</p>
+        <p className="mt-1 text-muted-foreground">{getUserFriendlyErrorMessage(error, 'The profile service could not be reached.')}</p>
         <Button className="mt-3" size="sm" variant="outline" onClick={() => refetch()}>Retry</Button>
       </div>
     );

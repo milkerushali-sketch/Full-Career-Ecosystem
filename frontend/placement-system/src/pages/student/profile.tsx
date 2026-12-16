@@ -22,6 +22,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useToast } from "@/hooks/use-toast";
+import { toastRequestError } from "@/lib/errors";
+import { customFetch } from "@workspace/api-client-react";
 import { useAuth } from "@/lib/auth";
 import {
   Save,
@@ -58,14 +60,17 @@ export default function StudentProfilePage() {
   }, [user]);
 
   useEffect(() => {
-    const token = localStorage.getItem("placement_token");
-    if (!token) return;
-    fetch("/api/students/departments", {
-      headers: { Authorization: `Bearer ${token}` },
-    })
-      .then((response) => (response.ok ? response.json() : []))
-      .then(setDepartments)
-      .catch(() => setDepartments([]));
+    let active = true;
+    void customFetch<Array<{ id: number; name: string }>>("/api/students/departments")
+      .then((result) => {
+        if (active) setDepartments(result);
+      })
+      .catch((error: unknown) => {
+        if (active) toastRequestError(error, "Could not load departments", "Please try loading the profile again.");
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
   const handleAccountChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -82,14 +87,7 @@ export default function StudentProfilePage() {
           login(res.token, res.user);
           toast({ title: "Success", description: "Account details updated" });
         },
-        onError: (err: any) => {
-          toast({
-            title: "Error",
-            description:
-              err.response?.data?.error || "Failed to update account",
-            variant: "destructive",
-          });
-        },
+        onError: (error) => toastRequestError(error, "Could not update account", "Your account details were not updated."),
       },
     );
   };
@@ -134,14 +132,7 @@ export default function StudentProfilePage() {
             confirmPassword: "",
           });
         },
-        onError: (err: any) => {
-          toast({
-            title: "Error",
-            description:
-              err.response?.data?.error || "Failed to change password",
-            variant: "destructive",
-          });
-        },
+        onError: (error) => toastRequestError(error, "Could not change password", "Your password was not changed."),
       },
     );
   };
@@ -192,14 +183,7 @@ export default function StudentProfilePage() {
           });
           queryClient.setQueryData(getGetMyProfileQueryKey(), updatedProfile);
         },
-        onError: (err: any) => {
-          toast({
-            title: "Error",
-            description:
-              err.response?.data?.message || "Failed to update profile",
-            variant: "destructive",
-          });
-        },
+        onError: (error) => toastRequestError(error, "Could not update profile", "Your profile was not updated."),
       },
     );
   };

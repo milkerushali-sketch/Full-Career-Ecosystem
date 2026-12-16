@@ -12,6 +12,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogScrollArea } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
+import { toastRequestError } from '@/lib/errors';
 import { Plus, Edit, Briefcase, Search, Calendar } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 
@@ -91,7 +92,7 @@ export default function OfficerJobsPage() {
           queryClient.invalidateQueries({ queryKey: getListJobsQueryKey() });
           setIsDialogOpen(false);
         },
-        onError: () => toast({ title: 'Error', description: 'Update failed', variant: 'destructive' })
+        onError: (error) => toastRequestError(error, 'Could not update job', 'The job was not updated.')
       });
     } else {
       createJob.mutate({ data: payload }, {
@@ -100,7 +101,7 @@ export default function OfficerJobsPage() {
           queryClient.invalidateQueries({ queryKey: getListJobsQueryKey() });
           setIsDialogOpen(false);
         },
-        onError: () => toast({ title: 'Error', description: 'Creation failed', variant: 'destructive' })
+        onError: (error) => toastRequestError(error, 'Could not create job', 'The job was not created.')
       });
     }
   };

@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import { interviewsTable, usersTable, companiesTable, notificationsTable } from "@workspace/db";
 import { eq, and, or } from "drizzle-orm";
 import { requireAuth, requireRole } from "../lib/auth";
+import { sendApiError } from "../lib/httpErrors";
 
 const router = Router();
 
@@ -36,7 +37,7 @@ router.get("/interviews", requireAuth, async (req, res): Promise<void> => {
 router.post("/interviews", requireAuth, requireRole("officer", "admin"), async (req, res): Promise<void> => {
   const { studentId, companyId, jobId, scheduledAt, type, venue } = req.body;
   if (!studentId || !companyId || !scheduledAt || !type) {
-    res.status(400).json({ error: "studentId, companyId, scheduledAt and type are required" });
+    sendApiError(req, res, 400, "INVALID_REQUEST", "Student, company, scheduled time, and interview type are required.");
     return;
   }
 
@@ -63,7 +64,7 @@ router.post("/interviews", requireAuth, requireRole("officer", "admin"), async (
 router.patch("/interviews/:id", requireAuth, requireRole("officer", "admin"), async (req, res): Promise<void> => {
   const id = parseInt(req.params.id as string);
   const [interview] = await db.update(interviewsTable).set(req.body).where(eq(interviewsTable.id, id)).returning();
-  if (!interview) { res.status(404).json({ error: "Interview not found" }); return; }
+  if (!interview) { sendApiError(req, res, 404, "RESOURCE_NOT_FOUND", "The requested interview could not be found."); return; }
 
   const [[student], [company]] = await Promise.all([
     db.select().from(usersTable).where(eq(usersTable.id, interview.studentId)),

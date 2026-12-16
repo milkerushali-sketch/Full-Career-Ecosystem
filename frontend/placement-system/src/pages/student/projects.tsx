@@ -9,6 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { useToast } from '@/hooks/use-toast';
+import { toastRequestError } from '@/lib/errors';
 import { Plus, Loader2, Code, Github, Globe, Calendar, Edit, Trash2 } from 'lucide-react';
 import { format, parseISO } from 'date-fns';
 
@@ -76,7 +77,7 @@ export default function StudentProjectsPage() {
           queryClient.invalidateQueries({ queryKey: getListMyProjectsQueryKey() });
           setIsDialogOpen(false);
         },
-        onError: () => toast({ title: 'Error', description: 'Failed to update project', variant: 'destructive' })
+        onError: (error) => toastRequestError(error, 'Could not update project', 'The project was not updated.')
       });
     } else {
       addProject.mutate({ data: formData }, {
@@ -85,7 +86,7 @@ export default function StudentProjectsPage() {
           queryClient.invalidateQueries({ queryKey: getListMyProjectsQueryKey() });
           setIsDialogOpen(false);
         },
-        onError: () => toast({ title: 'Error', description: 'Failed to add project', variant: 'destructive' })
+        onError: (error) => toastRequestError(error, 'Could not add project', 'The project was not added.')
       });
     }
   };
@@ -97,7 +98,7 @@ export default function StudentProjectsPage() {
           toast({ title: 'Success', description: 'Project deleted' });
           queryClient.invalidateQueries({ queryKey: getListMyProjectsQueryKey() });
         },
-        onError: () => toast({ title: 'Error', description: 'Failed to delete project', variant: 'destructive' })
+        onError: (error) => toastRequestError(error, 'Could not delete project', 'The project was not deleted.')
       });
     }
   };

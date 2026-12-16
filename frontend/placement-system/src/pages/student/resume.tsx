@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import { useGetAIAnalysis, getGetAIAnalysisQueryKey, useTriggerAIAnalysis, useBuildAIResume, useListCompanies, GeneratedResume } from '@workspace/api-client-react';
+import { useGetAIAnalysis, getGetAIAnalysisQueryKey, useTriggerAIAnalysis, useBuildAIResume, useListCompanies, GeneratedResume, customFetch } from '@workspace/api-client-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { parseISO, format } from 'date-fns';
+import { toastRequestError } from '@/lib/errors';
 
 interface UploadAnalysis {
   fileName: string;
@@ -52,8 +53,8 @@ export default function StudentResumePage() {
         toast({ title: 'Analysis Complete', description: 'AI has processed your updated profile.' });
         queryClient.invalidateQueries({ queryKey: getGetAIAnalysisQueryKey() });
       },
-      onError: () => {
-        toast({ title: 'Analysis Failed', description: 'Could not process profile data.', variant: 'destructive' });
+      onError: (error) => {
+        toastRequestError(error, 'Analysis failed', 'We could not process your profile data.');
       }
     });
   };
@@ -65,8 +66,8 @@ export default function StudentResumePage() {
         setEditableResumeText(data.formattedText);
         toast({ title: 'Resume Generated', description: 'Your ATS-friendly resume is ready below.' });
       },
-      onError: () => {
-        toast({ title: 'Generation Failed', description: 'Could not generate resume from your profile.', variant: 'destructive' });
+      onError: (error) => {
+        toastRequestError(error, 'Resume generation failed', 'We could not generate a resume from your profile.');
       }
     });
   };
@@ -101,23 +102,15 @@ export default function StudentResumePage() {
       formData.append('file', file);
       if (targetCompanyId) formData.append('companyId', targetCompanyId);
 
-      const token = localStorage.getItem('placement_token');
-      const res = await fetch('/api/students/resume/upload', {
+      const data = await customFetch<UploadAnalysis>('/api/students/resume/upload', {
         method: 'POST',
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
         body: formData,
+        responseType: 'json',
       });
-
-      if (!res.ok) {
-        const err = await res.json().catch(() => ({ error: 'Upload failed' }));
-        throw new Error(err.error || 'Upload failed');
-      }
-
-      const data: UploadAnalysis = await res.json();
       setUploadAnalysis(data);
       toast({ title: 'Resume Analyzed', description: `ATS match score: ${data.atsScore}/100` });
-    } catch (err: any) {
-      toast({ title: 'Upload Failed', description: err.message || 'Could not analyze this PDF.', variant: 'destructive' });
+    } catch (error) {
+      toastRequestError(error, 'Resume upload failed', 'We could not analyze this PDF.');
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';

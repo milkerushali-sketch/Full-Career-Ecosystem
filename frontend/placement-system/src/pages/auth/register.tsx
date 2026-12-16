@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { motion } from "framer-motion";
+import { toastRequestError } from "@/lib/errors";
 
 export default function Register() {
   const [, setLocation] = useLocation();
@@ -48,16 +49,7 @@ export default function Register() {
           });
           setLocation(`/${data.user.role}/dashboard`);
         },
-        onError: (err: any) => {
-          toast({
-            title: "Error",
-            description:
-              err.response?.data?.message ||
-              err.message ||
-              "Failed to register",
-            variant: "destructive",
-          });
-        },
+        onError: (error) => toastRequestError(error, "Account creation failed", "Check your information and try again."),
       },
     );
   };

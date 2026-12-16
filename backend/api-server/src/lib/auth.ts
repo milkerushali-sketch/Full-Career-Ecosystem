@@ -1,5 +1,6 @@
 import jwt from "jsonwebtoken";
 import type { Request, Response, NextFunction } from "express";
+import { sendApiError } from "./httpErrors";
 
 export interface JwtPayload {
   userId: number;
@@ -32,7 +33,7 @@ export function verifyToken(token: string): JwtPayload {
 export function requireAuth(req: Request, res: Response, next: NextFunction): void {
   const authHeader = req.headers.authorization;
   if (!authHeader?.startsWith("Bearer ")) {
-    res.status(401).json({ error: "Missing or invalid token" });
+    sendApiError(req, res, 401, "AUTH_REQUIRED", "Please sign in to continue.");
     return;
   }
   const token = authHeader.slice(7);
@@ -40,18 +41,18 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
     req.user = verifyToken(token);
     next();
   } catch {
-    res.status(401).json({ error: "Invalid or expired token" });
+    sendApiError(req, res, 401, "SESSION_EXPIRED", "Your session has expired. Please sign in again.");
   }
 }
 
 export function requireRole(...roles: string[]) {
   return (req: Request, res: Response, next: NextFunction): void => {
     if (!req.user) {
-      res.status(401).json({ error: "Not authenticated" });
+      sendApiError(req, res, 401, "AUTH_REQUIRED", "Please sign in to continue.");
       return;
     }
     if (!roles.includes(req.user.role)) {
-      res.status(403).json({ error: "Insufficient permissions" });
+      sendApiError(req, res, 403, "FORBIDDEN", "You do not have permission to access this resource.");
       return;
     }
     next();
