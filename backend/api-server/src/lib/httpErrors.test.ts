@@ -30,6 +30,16 @@ test("maps database outages without returning database diagnostics", () => {
   assert.equal(result.message.includes("private connection details"), false);
 });
 
+test("classifies database outages wrapped by a query client", () => {
+  const cause = Object.assign(new Error("connection refused"), { code: "ECONNRESET" });
+  const wrapped = new Error("Query failed", { cause });
+
+  const result = normalizeHttpError(wrapped);
+
+  assert.equal(result.status, 503);
+  assert.equal(result.code, "DATABASE_UNAVAILABLE");
+});
+
 test("maps duplicate records and validation issues to actionable responses", () => {
   const duplicate = normalizeHttpError(Object.assign(new Error("duplicate key"), { code: "23505" }));
   const validation = normalizeHttpError({
@@ -75,6 +85,35 @@ test("redacts sensitive values from logged error diagnostics", () => {
   assert.equal(serialized.includes("private"), false);
   assert.match(serialized, /REDACTED_EMAIL/);
   assert.match(serialized, /REDACTED_DATABASE_URL/);
+});
+
+test("reports nested PostgreSQL diagnostics without logging query parameters", () => {
+  const databaseError = Object.assign(
+    new Error("column password_hash does not exist"),
+    {
+      code: "42703",
+      schema: "public",
+      table: "users",
+      column: "password_hash",
+    },
+  );
+  const error = Object.assign(
+    new Error(
+      "Failed query: select * from users where email = $1 params: alice@example.com",
+      { cause: databaseError },
+    ),
+    { code: "DRIZZLE_ERROR" },
+  );
+  const diagnostics = getSafeErrorDiagnostics(error);
+  const serialized = JSON.stringify(diagnostics);
+
+  assert.equal(diagnostics.postgresErrorCode, "42703");
+  assert.equal(diagnostics.postgresSchema, "public");
+  assert.equal(diagnostics.postgresTable, "users");
+  assert.equal(diagnostics.postgresColumn, "password_hash");
+  assert.equal(serialized.includes("alice@example.com"), false);
+  assert.equal(serialized.includes("params: [REDACTED]"), true);
+  assert.match(serialized, /column password_hash does not exist/);
 });
 
 test("returns a request-correlated structured error envelope", () => {

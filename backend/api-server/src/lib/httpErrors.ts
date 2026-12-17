@@ -53,9 +53,19 @@ export function sendApiError(
 }
 
 function getErrorCode(error: unknown): string | undefined {
-  if (!error || typeof error !== "object") return undefined;
-  const code = (error as { code?: unknown }).code;
-  return typeof code === "string" ? code : undefined;
+  const visited = new Set<object>();
+  let current = error;
+
+  for (let depth = 0; depth < 4 && current && typeof current === "object"; depth += 1) {
+    if (visited.has(current)) return undefined;
+    visited.add(current);
+
+    const wrapped = current as { code?: unknown; cause?: unknown };
+    if (typeof wrapped.code === "string") return wrapped.code;
+    current = wrapped.cause;
+  }
+
+  return undefined;
 }
 
 function sanitizeDiagnostic(value: string, maxLength: number): string {
@@ -77,6 +87,21 @@ export function getSafeErrorDiagnostics(error: unknown): {
   errorName: string;
   errorMessage: string;
   errorStack?: string;
+  errorCauses?: Array<{
+    errorName: string;
+    errorMessage: string;
+    errorStack?: string;
+    postgresErrorCode?: string;
+    postgresSchema?: string;
+    postgresTable?: string;
+    postgresColumn?: string;
+    postgresConstraint?: string;
+  }>;
+  postgresErrorCode?: string;
+  postgresSchema?: string;
+  postgresTable?: string;
+  postgresColumn?: string;
+  postgresConstraint?: string;
 } {
   if (!(error instanceof Error)) {
     return {
@@ -85,22 +110,77 @@ export function getSafeErrorDiagnostics(error: unknown): {
     };
   }
 
-  const safeName = sanitizeDiagnostic(error.name || "Error", 100);
-  const safeMessage = sanitizeDiagnostic(error.message || "No error message.", 1000);
-  const stackLines = error.stack?.split(/\r?\n/) ?? [];
-  const safeStack = stackLines
-    .map((line, index) =>
-      index === 0
-        ? `${safeName}: ${safeMessage}`
-        : sanitizeDiagnostic(line, 500),
-    )
-    .join("\n")
-    .slice(0, 4000);
+  const describeError = (value: Error) => {
+    const safeName = sanitizeDiagnostic(value.name || "Error", 100);
+    const safeMessage = sanitizeDiagnostic(value.message || "No error message.", 1000);
+    const stackLines = value.stack?.split(/\r?\n/) ?? [];
+    const safeStack = stackLines
+      .map((line, index) =>
+        index === 0
+          ? `${safeName}: ${safeMessage}`
+          : sanitizeDiagnostic(line, 500),
+      )
+      .join("\n")
+      .slice(0, 2500);
+    const properties = value as Error & {
+      code?: unknown;
+      schema?: unknown;
+      table?: unknown;
+      column?: unknown;
+      constraint?: unknown;
+    };
+    const safeIdentifier = (identifier: unknown): string | undefined =>
+      typeof identifier === "string" && /^[A-Za-z_][A-Za-z0-9_$]{0,62}$/.test(identifier)
+        ? identifier
+        : undefined;
+    const postgresErrorCode =
+      typeof properties.code === "string" && /^[0-9A-Z]{5}$/.test(properties.code)
+        ? properties.code
+        : undefined;
+    const schema = safeIdentifier(properties.schema);
+    const table = safeIdentifier(properties.table);
+    const column = safeIdentifier(properties.column);
+    const constraint = safeIdentifier(properties.constraint);
+
+    return {
+      errorName: safeName,
+      errorMessage: safeMessage,
+      ...(safeStack ? { errorStack: safeStack } : {}),
+      ...(postgresErrorCode ? { postgresErrorCode } : {}),
+      ...(schema ? { postgresSchema: schema } : {}),
+      ...(table ? { postgresTable: table } : {}),
+      ...(column ? { postgresColumn: column } : {}),
+      ...(constraint ? { postgresConstraint: constraint } : {}),
+    };
+  };
+
+  const primary = describeError(error);
+  const causes: NonNullable<ReturnType<typeof getSafeErrorDiagnostics>["errorCauses"]> = [];
+  const visited = new Set<Error>([error]);
+  let cause = (error as Error & { cause?: unknown }).cause;
+
+  while (cause instanceof Error && causes.length < 3 && !visited.has(cause)) {
+    visited.add(cause);
+    causes.push(describeError(cause));
+    cause = (cause as Error & { cause?: unknown }).cause;
+  }
+
+  const postgresError = [primary, ...causes].find((item) => item.postgresErrorCode);
 
   return {
-    errorName: safeName,
-    errorMessage: safeMessage,
-    ...(safeStack ? { errorStack: safeStack } : {}),
+    ...primary,
+    ...(causes.length ? { errorCauses: causes } : {}),
+    ...(postgresError?.postgresErrorCode
+      ? {
+          postgresErrorCode: postgresError.postgresErrorCode,
+          ...(postgresError.postgresSchema ? { postgresSchema: postgresError.postgresSchema } : {}),
+          ...(postgresError.postgresTable ? { postgresTable: postgresError.postgresTable } : {}),
+          ...(postgresError.postgresColumn ? { postgresColumn: postgresError.postgresColumn } : {}),
+          ...(postgresError.postgresConstraint
+            ? { postgresConstraint: postgresError.postgresConstraint }
+            : {}),
+        }
+      : {}),
   };
 }
 
