@@ -11,10 +11,9 @@ services:
         value: 24.14.1
       - key: NODE_ENV
         value: production
+      # The application uses Neon; set its connection string in Render's environment.
       - key: DATABASE_URL
-        fromDatabase:
-          name: placepro-db
-          property: connectionString
+        sync: false
       - key: SESSION_SECRET
         sync: false
 

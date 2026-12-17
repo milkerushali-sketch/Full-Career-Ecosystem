@@ -139,9 +139,10 @@ The mockup sandbox is a standalone preview and does not proxy API requests.
 
 ### API and PostgreSQL on Render
 
-`render.yaml` provisions the Express API and a PostgreSQL database. Set
-`SESSION_SECRET` when Render prompts for it; Render supplies `DATABASE_URL`
-from the managed database and provides the API `PORT`.
+`render.yaml` declares the Express API and the existing `placepro-db` resource.
+The API's `DATABASE_URL` is intentionally not linked to that Render database:
+set it as a secret in Render to the existing Neon connection string. Also set
+`SESSION_SECRET` when prompted; Render provides the API `PORT`.
 
 The API build bundles the TypeScript entry point with the existing
 `backend/api-server/build.mjs`; Render starts `dist/index.mjs`. Database schema
