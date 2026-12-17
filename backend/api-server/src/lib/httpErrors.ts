@@ -3,6 +3,19 @@ import type { ErrorRequestHandler, Request, Response } from "express";
 import { logger } from "./logger";
 
 export type FieldErrors = Record<string, string[]>;
+export type AuthFailureStage =
+  | "request_validation"
+  | "user_lookup"
+  | "password_verification"
+  | "token_signing";
+
+declare global {
+  namespace Express {
+    interface Request {
+      authFailureStage?: AuthFailureStage;
+    }
+  }
+}
 
 export class HttpError extends Error {
   constructor(
@@ -43,6 +56,52 @@ function getErrorCode(error: unknown): string | undefined {
   if (!error || typeof error !== "object") return undefined;
   const code = (error as { code?: unknown }).code;
   return typeof code === "string" ? code : undefined;
+}
+
+function sanitizeDiagnostic(value: string, maxLength: number): string {
+  return value
+    .replace(/postgres(?:ql)?:\/\/[^\s"'<>]+/gi, "[REDACTED_DATABASE_URL]")
+    .replace(/\beyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, "[REDACTED_TOKEN]")
+    .replace(/\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}/g, "[REDACTED_PASSWORD_HASH]")
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[REDACTED_EMAIL]")
+    .replace(
+      /\b(password|passwd|token|secret|authorization|cookie|api[_-]?key)\b(\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;]+)/gi,
+      "$1$2[REDACTED]",
+    )
+    .replace(/(\bparams?\s*:\s*)[^\r\n]*/gi, "$1[REDACTED]")
+    .replace(/[\r\n\t]+/g, " ")
+    .slice(0, maxLength);
+}
+
+export function getSafeErrorDiagnostics(error: unknown): {
+  errorName: string;
+  errorMessage: string;
+  errorStack?: string;
+} {
+  if (!(error instanceof Error)) {
+    return {
+      errorName: "UnknownError",
+      errorMessage: "A non-Error value was thrown.",
+    };
+  }
+
+  const safeName = sanitizeDiagnostic(error.name || "Error", 100);
+  const safeMessage = sanitizeDiagnostic(error.message || "No error message.", 1000);
+  const stackLines = error.stack?.split(/\r?\n/) ?? [];
+  const safeStack = stackLines
+    .map((line, index) =>
+      index === 0
+        ? `${safeName}: ${safeMessage}`
+        : sanitizeDiagnostic(line, 500),
+    )
+    .join("\n")
+    .slice(0, 4000);
+
+  return {
+    errorName: safeName,
+    errorMessage: safeMessage,
+    ...(safeStack ? { errorStack: safeStack } : {}),
+  };
 }
 
 function getValidationIssues(error: unknown): FieldErrors | undefined {
@@ -139,13 +198,15 @@ export const apiErrorHandler: ErrorRequestHandler = (error, req, res, next) => {
   const normalized = normalizeHttpError(error);
   const requestId = requestIdOf(req);
   const diagnosticCode = getErrorCode(error);
+  const diagnostics = getSafeErrorDiagnostics(error);
   logger.error(
     {
       requestId,
       method: req.method,
       path: req.path,
       category: normalized.code,
-      errorName: error instanceof Error ? error.name : "UnknownError",
+      ...(req.authFailureStage ? { authFailureStage: req.authFailureStage } : {}),
+      ...diagnostics,
       ...(diagnosticCode ? { diagnosticCode } : {}),
     },
     "Request failed",

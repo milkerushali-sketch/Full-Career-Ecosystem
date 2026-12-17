@@ -11,12 +11,14 @@ const router = Router();
 
 // POST /auth/login
 router.post("/auth/login", async (req, res): Promise<void> => {
+  req.authFailureStage = "request_validation";
   const { email, password } = req.body;
-  if (!email || !password) {
+  if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
     sendApiError(req, res, 400, "INVALID_REQUEST", "Email and password are required.");
     return;
   }
 
+  req.authFailureStage = "user_lookup";
   const [user] = await db.select().from(usersTable).where(eq(usersTable.email, email.toLowerCase().trim()));
   if (!user) {
     sendApiError(req, res, 401, "INVALID_CREDENTIALS", "Email or password is incorrect.");
@@ -27,12 +29,14 @@ router.post("/auth/login", async (req, res): Promise<void> => {
     return;
   }
 
+  req.authFailureStage = "password_verification";
   const valid = await bcrypt.compare(password, user.passwordHash);
   if (!valid) {
     sendApiError(req, res, 401, "INVALID_CREDENTIALS", "Email or password is incorrect.");
     return;
   }
 
+  req.authFailureStage = "token_signing";
   const token = signToken({ userId: user.id, role: user.role, email: user.email });
   const { passwordHash: _ph, ...safeUser } = user;
   res.json({ token, user: safeUser });

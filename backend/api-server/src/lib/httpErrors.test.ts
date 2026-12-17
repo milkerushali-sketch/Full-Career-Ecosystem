@@ -1,7 +1,12 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Request, Response } from "express";
-import { HttpError, normalizeHttpError, sendApiError } from "./httpErrors";
+import {
+  getSafeErrorDiagnostics,
+  HttpError,
+  normalizeHttpError,
+  sendApiError,
+} from "./httpErrors";
 
 test("keeps explicitly classified errors structured and user-safe", () => {
   const result = normalizeHttpError(
@@ -55,6 +60,21 @@ test("does not expose SQL details for unexpected server errors", () => {
   assert.equal(result.status, 500);
   assert.equal(result.code, "INTERNAL_ERROR");
   assert.equal(result.message.includes("secret_column"), false);
+});
+
+test("redacts sensitive values from logged error diagnostics", () => {
+  const error = new Error(
+    "Database failed for alice@example.com: postgresql://user:pass@db.example/app?token=private params: alice@example.com",
+  );
+  const diagnostics = getSafeErrorDiagnostics(error);
+  const serialized = JSON.stringify(diagnostics);
+
+  assert.equal(diagnostics.errorName, "Error");
+  assert.equal(serialized.includes("alice@example.com"), false);
+  assert.equal(serialized.includes("postgresql://"), false);
+  assert.equal(serialized.includes("private"), false);
+  assert.match(serialized, /REDACTED_EMAIL/);
+  assert.match(serialized, /REDACTED_DATABASE_URL/);
 });
 
 test("returns a request-correlated structured error envelope", () => {
